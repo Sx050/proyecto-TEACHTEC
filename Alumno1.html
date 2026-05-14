@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeachTec - Dashboard Alumno</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --primary-blue: #1B396A;
+  --mid-blue: #2a5298;
+  --accent-gold: #D4AF37;
+  --sidebar-bg: #0f2044;
+  --card-bg: #ffffff;
+  --body-bg: #f0f4f9;
+  --text-dark: #1a2540;
+  --text-muted: #6b7a99;
+  --success: #27ae60;
+  --warning: #e67e22;
+  --danger: #e74c3c;
+  --purple: #8e44ad;
+  --sidebar-width: 240px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Montserrat',sans-serif; background:var(--body-bg); color:var(--text-dark); display:flex; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar { width:var(--sidebar-width); background:var(--sidebar-bg); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; box-shadow:4px 0 20px rgba(0,0,0,0.2); }
+.sidebar-logo { padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.sidebar-logo .brand { font-size:1.4rem; font-weight:700; color:#fff; letter-spacing:1px; }
+.sidebar-logo .brand span { color:var(--accent-gold); }
+.role-badge { display:inline-block; margin-top:6px; font-size:0.65rem; font-weight:600; background:rgba(212,175,55,0.2); color:var(--accent-gold); border:1px solid rgba(212,175,55,0.4); padding:2px 10px; border-radius:20px; letter-spacing:1.5px; text-transform:uppercase; }
+.sidebar-user { padding:20px; display:flex; align-items:center; gap:12px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.avatar { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,var(--accent-gold),#f0c040); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--primary-blue); font-size:1rem; flex-shrink:0; cursor:pointer; }
+.user-info .name { font-size:0.82rem; font-weight:600; color:#fff; }
+.user-info .nc { font-size:0.68rem; color:var(--text-muted); margin-top:2px; }
+.sidebar-nav { padding:16px 0; flex:1; overflow-y:auto; }
+.nav-label { font-size:0.6rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.3); padding:12px 20px 6px; }
+.nav-item { display:flex; align-items:center; gap:12px; padding:11px 20px; color:rgba(255,255,255,0.6); cursor:pointer; font-size:0.82rem; font-weight:500; transition:all 0.2s; border-left:3px solid transparent; text-decoration:none; border-top:none; border-right:none; border-bottom:none; background:none; width:100%; font-family:'Montserrat',sans-serif; }
+.nav-item:hover { background:rgba(255,255,255,0.07); color:#fff; }
+.nav-item.active { background:rgba(212,175,55,0.12); color:var(--accent-gold); border-left-color:var(--accent-gold); }
+.nav-item i { width:18px; text-align:center; font-size:0.9rem; }
+.notif-count { margin-left:auto; background:var(--danger); color:#fff; font-size:0.6rem; font-weight:700; padding:1px 6px; border-radius:10px; }
+.sidebar-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.08); }
+.btn-logout { display:flex; align-items:center; gap:10px; width:100%; background:rgba(231,76,60,0.15); border:1px solid rgba(231,76,60,0.3); color:#e07070; padding:9px 14px; border-radius:8px; font-size:0.78rem; font-weight:600; cursor:pointer; font-family:'Montserrat',sans-serif; transition:all 0.2s; text-decoration:none; }
+.btn-logout:hover { background:rgba(231,76,60,0.28); color:#ff8080; }
+
+/* MAIN */
+.main { margin-left:var(--sidebar-width); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+.topbar { background:#fff; padding:0 32px; height:64px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 12px rgba(0,0,0,0.06); position:sticky; top:0; z-index:50; }
+.topbar-left h2 { font-size:1rem; font-weight:700; color:var(--text-dark); }
+.topbar-left p { font-size:0.72rem; color:var(--text-muted); margin-top:2px; }
+.topbar-right { display:flex; align-items:center; gap:16px; position:relative; }
+.notif-btn { position:relative; background:var(--body-bg); border:none; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-muted); font-size:1rem; transition:all 0.2s; }
+.notif-btn:hover { background:#e2e8f0; color:var(--primary-blue); }
+.notif-badge { position:absolute; top:4px; right:4px; background:var(--danger); color:#fff; font-size:0.5rem; font-weight:700; width:14px; height:14px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+
+/* DROPDOWN */
+.notif-dropdown { position:absolute; top:52px; right:44px; width:300px; background:#fff; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.15); z-index:200; display:none; overflow:hidden; }
+.notif-dropdown.open { display:block; animation:fadeDown 0.2s ease; }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+.notif-drop-header { padding:14px 18px; border-bottom:1px solid #f0f4f9; display:flex; justify-content:space-between; align-items:center; }
+.notif-drop-header span { font-size:0.82rem; font-weight:700; color:var(--text-dark); }
+.notif-drop-header button { background:none; border:none; font-size:0.7rem; color:var(--mid-blue); cursor:pointer; font-family:'Montserrat',sans-serif; font-weight:600; }
+.drop-notif-item { display:flex; gap:10px; padding:12px 18px; border-bottom:1px solid #f8f9fc; cursor:pointer; transition:background 0.15s; }
+.drop-notif-item:hover { background:#f8f9fc; }
+.drop-notif-item:last-child { border-bottom:none; }
+.drop-dot { width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+.dot-green { background:var(--success); }
+.dot-orange { background:var(--warning); }
+.dot-blue { background:var(--mid-blue); }
+.dot-red { background:var(--danger); }
+.drop-notif-text { font-size:0.73rem; color:var(--text-dark); line-height:1.4; }
+.drop-notif-time { font-size:0.63rem; color:var(--text-muted); margin-top:2px; }
+
+/* CONTENT + SECTIONS */
+.content { padding:28px 32px; flex:1; }
+.section { display:none; animation:fadeIn 0.25s ease; }
+.section.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.page-title { font-size:1.1rem; font-weight:700; color:var(--text-dark); margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+.page-title i { color:var(--mid-blue); }
+
+/* WELCOME BANNER */
+.welcome-banner { background:linear-gradient(135deg,var(--primary-blue) 0%,var(--mid-blue) 100%); border-radius:16px; padding:24px 28px; display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; position:relative; overflow:hidden; }
+.welcome-banner::before { content:''; position:absolute; top:-40px; right:-40px; width:180px; height:180px; background:rgba(255,255,255,0.05); border-radius:50%; }
+.welcome-text h1 { font-size:1.4rem; font-weight:700; color:#fff; }
+.welcome-text p { font-size:0.8rem; color:rgba(255,255,255,0.65); margin-top:4px; }
+.welcome-stats { display:flex; gap:24px; z-index:1; }
+.w-stat .num { font-size:1.8rem; font-weight:700; color:var(--accent-gold); line-height:1; }
+.w-stat .lbl { font-size:0.65rem; color:rgba(255,255,255,0.6); text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+
+/* GRID INICIO */
+.dashboard-grid { display:grid; grid-template-columns:1fr 1fr 320px; gap:20px; }
+.card { background:var(--card-bg); border-radius:14px; padding:22px; box-shadow:0 2px 12px rgba(0,0,0,0.06); }
+.card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.card-title { font-size:0.85rem; font-weight:700; color:var(--text-dark); }
+.card-link { font-size:0.7rem; color:var(--mid-blue); text-decoration:none; font-weight:600; cursor:pointer; background:none; border:none; font-family:'Montserrat',sans-serif; }
+.card-link:hover { text-decoration:underline; }
+
+/* CLASES MINI */
+.clases-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.clase-card { border-radius:10px; padding:16px; cursor:pointer; transition:transform 0.2s,box-shadow 0.2s; }
+.clase-card:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,0.18); }
+.clase-card.mat { background:linear-gradient(135deg,#e74c3c,#c0392b); }
+.clase-card.esp { background:linear-gradient(135deg,#e67e22,#d35400); }
+.clase-card.cien { background:linear-gradient(135deg,#27ae60,#1e8449); }
+.clase-card.hist { background:linear-gradient(135deg,#8e44ad,#6c3483); }
+.clase-icon { font-size:1.4rem; color:rgba(255,255,255,0.85); margin-bottom:10px; }
+.clase-nombre { font-size:0.82rem; font-weight:700; color:#fff; }
+.clase-prof { font-size:0.68rem; color:rgba(255,255,255,0.7); margin-top:2px; }
+.clase-btn { display:inline-block; margin-top:10px; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.3); color:#fff; font-size:0.65rem; font-weight:600; padding:4px 12px; border-radius:20px; font-family:'Montserrat',sans-serif; cursor:pointer; transition:background 0.2s; }
+.clase-btn:hover { background:rgba(255,255,255,0.35); }
+
+/* TAREAS MINI */
+.tarea-item { display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid #f0f4f9; }
+.tarea-item:last-child { border-bottom:none; padding-bottom:0; }
+.tarea-icon { width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0; }
+.tarea-icon.urgente { background:#fde8e8; color:var(--danger); }
+.tarea-icon.pronto { background:#fef3e2; color:var(--warning); }
+.tarea-icon.normal { background:#e8f4fd; color:var(--mid-blue); }
+.tarea-info { flex:1; }
+.tarea-nombre { font-size:0.8rem; font-weight:600; color:var(--text-dark); }
+.tarea-meta { font-size:0.68rem; color:var(--text-muted); margin-top:2px; }
+.tarea-chip { font-size:0.62rem; font-weight:700; padding:3px 9px; border-radius:20px; white-space:nowrap; flex-shrink:0; }
+.chip-urgente { background:#fde8e8; color:var(--danger); }
+.chip-pronto { background:#fef3e2; color:var(--warning); }
+.chip-normal { background:#e8f4fd; color:var(--mid-blue); }
+.chip-done { background:#e8fdf0; color:var(--success); }
+
+/* CALIFS / NOTIFS SIDEBAR */
+.side-col { display:flex; flex-direction:column; gap:20px; }
+.cal-item { margin-bottom:12px; }
+.cal-item:last-child { margin-bottom:0; }
+.cal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.cal-materia { font-size:0.75rem; font-weight:600; color:var(--text-dark); }
+.cal-nota { font-size:0.8rem; font-weight:700; }
+.nota-alta { color:var(--success); }
+.nota-media { color:var(--warning); }
+.nota-baja { color:var(--danger); }
+.progress-bar { height:6px; background:#eef0f5; border-radius:10px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:10px; }
+.fill-alta { background:var(--success); }
+.fill-media { background:var(--warning); }
+.fill-baja { background:var(--danger); }
+.notif-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid #f0f4f9; }
+.notif-item:last-child { border-bottom:none; padding-bottom:0; }
+.notif-dot { width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+.notif-text { font-size:0.73rem; color:var(--text-dark); line-height:1.4; }
+.notif-time { font-size:0.63rem; color:var(--text-muted); margin-top:2px; }
+
+/* CLASES FULL */
+.clases-full-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; }
+.clase-full-card { border-radius:14px; padding:22px; cursor:pointer; transition:transform 0.2s,box-shadow 0.2s; }
+.clase-full-card:hover { transform:translateY(-4px); box-shadow:0 10px 28px rgba(0,0,0,0.15); }
+.clase-full-card.mat { background:linear-gradient(135deg,#e74c3c,#c0392b); }
+.clase-full-card.esp { background:linear-gradient(135deg,#e67e22,#d35400); }
+.clase-full-card.cien { background:linear-gradient(135deg,#27ae60,#1e8449); }
+.clase-full-card.hist { background:linear-gradient(135deg,#8e44ad,#6c3483); }
+.cf-icon { font-size:2rem; color:rgba(255,255,255,0.85); margin-bottom:14px; }
+.cf-name { font-size:1rem; font-weight:700; color:#fff; }
+.cf-prof { font-size:0.72rem; color:rgba(255,255,255,0.7); margin-top:4px; }
+.cf-stats { display:flex; gap:16px; margin-top:14px; }
+.cf-stat { background:rgba(255,255,255,0.18); border-radius:8px; padding:6px 12px; text-align:center; }
+.cf-stat .sv { font-size:0.95rem; font-weight:700; color:#fff; }
+.cf-stat .sl { font-size:0.58rem; color:rgba(255,255,255,0.7); text-transform:uppercase; }
+
+/* MATERIALES */
+.materiales-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+.material-card { background:#fff; border-radius:12px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,0.06); cursor:pointer; transition:all 0.2s; display:flex; flex-direction:column; gap:10px; }
+.material-card:hover { transform:translateY(-3px); box-shadow:0 6px 20px rgba(0,0,0,0.1); }
+.mat-icon-wrap { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+.mat-icon-wrap.pdf { background:#fde8e8; color:var(--danger); }
+.mat-icon-wrap.video { background:#fef3e2; color:var(--warning); }
+.mat-icon-wrap.ppt { background:#e8f4fd; color:var(--mid-blue); }
+.mat-icon-wrap.link { background:#f0e8fd; color:var(--purple); }
+.material-name { font-size:0.8rem; font-weight:600; color:var(--text-dark); }
+.material-meta { font-size:0.68rem; color:var(--text-muted); }
+.material-tag { font-size:0.62rem; font-weight:700; padding:2px 8px; border-radius:10px; align-self:flex-start; }
+.tag-mat { background:#fde8e8; color:var(--danger); }
+.tag-esp { background:#fef3e2; color:var(--warning); }
+.tag-cien { background:#e8fdf0; color:var(--success); }
+.tag-hist { background:#f0e8fd; color:var(--purple); }
+
+/* TAREAS FULL */
+.filter-bar { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+.filter-btn { background:#fff; border:1px solid #dde3f0; padding:6px 16px; border-radius:20px; font-size:0.72rem; font-weight:600; cursor:pointer; font-family:'Montserrat',sans-serif; color:var(--text-muted); transition:all 0.2s; }
+.filter-btn.active,.filter-btn:hover { background:var(--primary-blue); color:#fff; border-color:var(--primary-blue); }
+.tarea-full-item { background:#fff; border-radius:12px; padding:16px 20px; margin-bottom:12px; display:flex; align-items:center; gap:16px; box-shadow:0 2px 8px rgba(0,0,0,0.05); transition:all 0.2s; }
+.tarea-full-item:hover { box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+.tarea-full-icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+.tfi-urgente { background:#fde8e8; color:var(--danger); }
+.tfi-pronto { background:#fef3e2; color:var(--warning); }
+.tfi-normal { background:#e8f4fd; color:var(--mid-blue); }
+.tfi-done { background:#e8fdf0; color:var(--success); }
+.tarea-full-info { flex:1; }
+.tfi-name { font-size:0.85rem; font-weight:600; color:var(--text-dark); }
+.tfi-sub { font-size:0.7rem; color:var(--text-muted); margin-top:3px; }
+.tfi-actions { display:flex; gap:8px; align-items:center; }
+.btn-entregar { background:var(--primary-blue); color:#fff; border:none; padding:7px 16px; border-radius:8px; font-size:0.72rem; font-weight:600; cursor:pointer; font-family:'Montserrat',sans-serif; transition:all 0.2s; }
+.btn-entregar:hover { background:var(--mid-blue); }
+.btn-ver { background:#f0f4f9; color:var(--text-dark); border:none; padding:7px 14px; border-radius:8px; font-size:0.72rem; font-weight:600; cursor:pointer; font-family:'Montserrat',sans-serif; transition:all 0.2s; }
+.btn-ver:hover { background:#e2e8f0; }
+
+/* NOTAS FULL */
+.notas-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.nota-card { background:#fff; border-radius:14px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+.nota-card-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.nota-color-dot { width:12px; height:12px; border-radius:50%; }
+.nc-mat { background:#e74c3c; }
+.nc-esp { background:#e67e22; }
+.nc-cien { background:#27ae60; }
+.nc-hist { background:#8e44ad; }
+.nota-card-name { font-size:0.9rem; font-weight:700; color:var(--text-dark); }
+.nota-big { font-size:2.2rem; font-weight:700; margin-bottom:4px; }
+.nota-card .nota-label { font-size:0.7rem; color:var(--text-muted); margin-bottom:14px; }
+.nota-detail-row { display:flex; justify-content:space-between; font-size:0.72rem; padding:5px 0; border-bottom:1px solid #f0f4f9; }
+.nota-detail-row:last-child { border-bottom:none; }
+.nota-detail-row span:last-child { font-weight:600; }
+
+/* MENSAJES */
+.mensajes-layout { display:grid; grid-template-columns:260px 1fr; background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,0.06); overflow:hidden; height:520px; }
+.mensajes-list { border-right:1px solid #f0f4f9; overflow-y:auto; }
+.mensajes-list-header { padding:16px 18px; font-size:0.8rem; font-weight:700; color:var(--text-dark); border-bottom:1px solid #f0f4f9; }
+.msg-item { padding:14px 18px; cursor:pointer; border-bottom:1px solid #f8f9fc; transition:background 0.15s; display:flex; gap:10px; align-items:flex-start; }
+.msg-item:hover,.msg-item.active { background:#f0f4fb; }
+.msg-avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; flex-shrink:0; color:#fff; }
+.msg-info { flex:1; min-width:0; }
+.msg-name { font-size:0.78rem; font-weight:600; color:var(--text-dark); }
+.msg-preview { font-size:0.68rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+.msg-time { font-size:0.62rem; color:var(--text-muted); }
+.msg-unread { width:8px; height:8px; border-radius:50%; background:var(--mid-blue); margin-top:4px; flex-shrink:0; }
+.chat-area { display:flex; flex-direction:column; }
+.chat-header { padding:16px 20px; border-bottom:1px solid #f0f4f9; display:flex; align-items:center; gap:12px; }
+.c-avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; font-weight:700; color:#fff; }
+.c-name { font-size:0.85rem; font-weight:700; color:var(--text-dark); }
+.c-role { font-size:0.68rem; color:var(--text-muted); }
+.chat-messages { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; }
+.bubble { max-width:68%; padding:10px 14px; border-radius:14px; font-size:0.78rem; line-height:1.5; }
+.bubble.received { background:#f0f4f9; color:var(--text-dark); border-bottom-left-radius:4px; align-self:flex-start; }
+.bubble.sent { background:var(--primary-blue); color:#fff; border-bottom-right-radius:4px; align-self:flex-end; }
+.bubble-time { font-size:0.6rem; color:var(--text-muted); margin-top:4px; }
+.bubble-time.right { text-align:right; }
+.chat-input-area { padding:14px 18px; border-top:1px solid #f0f4f9; display:flex; gap:10px; align-items:center; }
+.chat-input { flex:1; border:1px solid #dde3f0; border-radius:24px; padding:9px 16px; font-size:0.78rem; font-family:'Montserrat',sans-serif; outline:none; transition:border 0.2s; }
+.chat-input:focus { border-color:var(--mid-blue); }
+.chat-send { background:var(--primary-blue); border:none; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#fff; font-size:0.9rem; transition:background 0.2s; }
+.chat-send:hover { background:var(--mid-blue); }
+
+/* NOTIFICACIONES FULL */
+.notif-full-item { background:#fff; border-radius:12px; padding:16px 20px; margin-bottom:10px; display:flex; gap:14px; align-items:flex-start; box-shadow:0 2px 8px rgba(0,0,0,0.05); cursor:pointer; transition:all 0.2s; }
+.notif-full-item:hover { box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+.notif-full-item.unread { border-left:4px solid var(--mid-blue); }
+.nfi-icon { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+.nfi-green { background:#e8fdf0; color:var(--success); }
+.nfi-orange { background:#fef3e2; color:var(--warning); }
+.nfi-blue { background:#e8f4fd; color:var(--mid-blue); }
+.nfi-red { background:#fde8e8; color:var(--danger); }
+.nfi-body { flex:1; }
+.nfi-title { font-size:0.82rem; font-weight:600; color:var(--text-dark); }
+.nfi-desc { font-size:0.72rem; color:var(--text-muted); margin-top:3px; line-height:1.4; }
+.nfi-time { font-size:0.65rem; color:var(--text-muted); margin-top:6px; }
+
+/* PERFIL */
+.perfil-card { background:#fff; border-radius:14px; padding:32px; box-shadow:0 2px 12px rgba(0,0,0,0.06); max-width:480px; }
+.perfil-avatar-big { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,var(--accent-gold),#f0c040); display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:700; color:var(--primary-blue); margin-bottom:16px; }
+.perfil-name { font-size:1.1rem; font-weight:700; color:var(--text-dark); }
+.perfil-nc { font-size:0.78rem; color:var(--text-muted); margin-top:4px; margin-bottom:20px; }
+.perfil-row { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid #f0f4f9; font-size:0.8rem; }
+.perfil-row:last-child { border-bottom:none; }
+.perfil-row i { color:var(--mid-blue); width:18px; }
+.perfil-row span:last-child { color:var(--text-muted); margin-left:auto; }
+
+/* MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:300; display:none; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; animation:fadeIn 0.2s; }
+.modal { background:#fff; border-radius:16px; padding:28px; width:90%; max-width:420px; box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+.modal h3 { font-size:1rem; font-weight:700; margin-bottom:6px; color:var(--text-dark); }
+.modal p { font-size:0.78rem; color:var(--text-muted); margin-bottom:20px; }
+.modal-actions { display:flex; gap:10px; justify-content:flex-end; }
+.btn-primary { background:var(--primary-blue); color:#fff; border:none; padding:9px 20px; border-radius:8px; font-size:0.78rem; font-weight:600; cursor:pointer; font-family:'Montserrat',sans-serif; }
+.btn-secondary { background:#f0f4f9; color:var(--text-dark); border:none; padding:9px 20px; border-radius:8px; font-size:0.78rem; font-weight:600; cursor:pointer; font-family:'Montserrat',sans-serif; }
+.file-upload-area { border:2px dashed #dde3f0; border-radius:10px; padding:24px; text-align:center; margin-bottom:16px; cursor:pointer; transition:border-color 0.2s; }
+.file-upload-area:hover { border-color:var(--mid-blue); }
+.file-upload-area i { font-size:1.8rem; color:var(--text-muted); margin-bottom:8px; display:block; }
+.file-upload-area p { font-size:0.75rem; color:var(--text-muted); margin:0; }
+
+/* TOAST */
+.toast { position:fixed; bottom:28px; right:28px; background:var(--text-dark); color:#fff; padding:12px 20px; border-radius:10px; font-size:0.78rem; font-weight:600; z-index:400; display:none; box-shadow:0 4px 20px rgba(0,0,0,0.2); }
+.toast.show { display:block; animation:slideUp 0.3s ease; }
+@keyframes slideUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">Teach<span>Tec</span></div>
+    <span class="role-badge">Alumno</span>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar" onclick="navigate('perfil')" title="Ver perfil">SX</div>
+    <div class="user-info">
+      <div class="name">Salma Ximena</div>
+      <div class="nc">NC: 23111454</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Menú</div>
+    <button class="nav-item active" data-section="inicio" onclick="navigate('inicio')"><i class="fas fa-home"></i> Inicio</button>
+    <button class="nav-item" data-section="clases" onclick="navigate('clases')"><i class="fas fa-book-open"></i> Mis Clases</button>
+    <button class="nav-item" data-section="tareas" onclick="navigate('tareas')"><i class="fas fa-tasks"></i> Tareas</button>
+    <button class="nav-item" data-section="notas" onclick="navigate('notas')"><i class="fas fa-star"></i> Mis Notas</button>
+    <button class="nav-item" data-section="materiales" onclick="navigate('materiales')"><i class="fas fa-folder-open"></i> Materiales</button>
+    <div class="nav-label" style="margin-top:8px;">Comunicación</div>
+    <button class="nav-item" data-section="mensajes" onclick="navigate('mensajes')"><i class="fas fa-envelope"></i> Mensajes</button>
+    <button class="nav-item" data-section="notificaciones" onclick="navigate('notificaciones')">
+      <i class="fas fa-bell"></i> Notificaciones
+      <span class="notif-count" id="notif-count-badge">3</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="index1.html" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h2 id="topbar-title">¡Bienvenida, Salma! 👋</h2>
+      <p id="topbar-sub">Hoy es un gran día para aprender.</p>
+    </div>
+    <div class="topbar-right">
+      <button class="notif-btn" onclick="toggleNotifDropdown()" title="Notificaciones">
+        <i class="fas fa-bell"></i>
+        <span class="notif-badge" id="notif-badge-top">3</span>
+      </button>
+      <button class="notif-btn" onclick="navigate('mensajes')" title="Mensajes">
+        <i class="fas fa-envelope"></i>
+      </button>
+      <div class="avatar" style="width:36px;height:36px;font-size:0.85rem;" onclick="navigate('perfil')" title="Perfil">SX</div>
+
+      <!-- DROPDOWN -->
+      <div class="notif-dropdown" id="notifDropdown">
+        <div class="notif-drop-header">
+          <span>Notificaciones</span>
+          <button onclick="markAllRead()">Marcar todas como leídas</button>
+        </div>
+        <div class="drop-notif-item" onclick="navigate('notas')">
+          <div class="drop-dot dot-green"></div>
+          <div><div class="drop-notif-text">Proyecto de Ciencias calificado — <strong>Nota: 10</strong></div><div class="drop-notif-time">Hace 2 horas</div></div>
+        </div>
+        <div class="drop-notif-item" onclick="navigate('notificaciones')">
+          <div class="drop-dot dot-orange"></div>
+          <div><div class="drop-notif-text">Junta de padres: Viernes 10 de Abril</div><div class="drop-notif-time">Hace 5 horas</div></div>
+        </div>
+        <div class="drop-notif-item" onclick="navigate('mensajes')">
+          <div class="drop-dot dot-blue"></div>
+          <div><div class="drop-notif-text">Mensaje nuevo del Prof. de Inglés</div><div class="drop-notif-time">Ayer</div></div>
+        </div>
+        <div class="drop-notif-item" onclick="navigate('tareas')">
+          <div class="drop-dot dot-red"></div>
+          <div><div class="drop-notif-text">Tarea de Español vence <strong>hoy</strong></div><div class="drop-notif-time">Hace 1 hora</div></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- INICIO -->
+    <div class="section active" id="sec-inicio">
+      <div class="welcome-banner">
+        <div class="welcome-text">
+          <h1>Dashboard del Alumno</h1>
+          <p>Ciclo Escolar 2025–2026 · Instituto Tecnológico de Ciudad Juárez</p>
+        </div>
+        <div class="welcome-stats">
+          <div class="w-stat"><div class="num">4</div><div class="lbl">Materias</div></div>
+          <div class="w-stat"><div class="num">3</div><div class="lbl">Tareas</div></div>
+          <div class="w-stat"><div class="num">9.0</div><div class="lbl">Promedio</div></div>
+        </div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-book-open" style="color:var(--mid-blue);margin-right:8px;"></i>Mis Clases</span>
+            <button class="card-link" onclick="navigate('clases')">Ver todas</button>
+          </div>
+          <div class="clases-grid">
+            <div class="clase-card mat" onclick="navigate('clases')"><div class="clase-icon"><i class="fas fa-calculator"></i></div><div class="clase-nombre">Matemáticas</div><div class="clase-prof">Prof. Luis García</div><button class="clase-btn">Entrar</button></div>
+            <div class="clase-card esp" onclick="navigate('clases')"><div class="clase-icon"><i class="fas fa-pen-nib"></i></div><div class="clase-nombre">Español</div><div class="clase-prof">Profa. María Reina</div><button class="clase-btn">Entrar</button></div>
+            <div class="clase-card cien" onclick="navigate('clases')"><div class="clase-icon"><i class="fas fa-flask"></i></div><div class="clase-nombre">Ciencias Naturales</div><div class="clase-prof">Prof. Roberto S.</div><button class="clase-btn">Entrar</button></div>
+            <div class="clase-card hist" onclick="navigate('clases')"><div class="clase-icon"><i class="fas fa-landmark"></i></div><div class="clase-nombre">Historia</div><div class="clase-prof">Profa. Ana Martínez</div><button class="clase-btn">Entrar</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="fas fa-tasks" style="color:var(--warning);margin-right:8px;"></i>Tareas Pendientes</span>
+            <button class="card-link" onclick="navigate('tareas')">Ver todas</button>
+          </div>
+          <div class="tarea-item"><div class="tarea-icon urgente"><i class="fas fa-exclamation"></i></div><div class="tarea-info"><div class="tarea-nombre">Resumen de Lectura</div><div class="tarea-meta">Español · Vence hoy</div></div><span class="tarea-chip chip-urgente">Hoy</span></div>
+          <div class="tarea-item"><div class="tarea-icon pronto"><i class="fas fa-clock"></i></div><div class="tarea-info"><div class="tarea-nombre">Ejercicios de Fracciones</div><div class="tarea-meta">Matemáticas · Vence mañana</div></div><span class="tarea-chip chip-pronto">Mañana</span></div>
+          <div class="tarea-item"><div class="tarea-icon normal"><i class="fas fa-file-alt"></i></div><div class="tarea-info"><div class="tarea-nombre">Maqueta de la Célula</div><div class="tarea-meta">Ciencias · 30 de marzo</div></div><span class="tarea-chip chip-normal">30 mar</span></div>
+          <div class="tarea-item"><div class="tarea-icon normal"><i class="fas fa-book"></i></div><div class="tarea-info"><div class="tarea-nombre">Línea del Tiempo — Revolución</div><div class="tarea-meta">Historia · 5 de abril</div></div><span class="tarea-chip chip-normal">5 abr</span></div>
+        </div>
+        <div class="side-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="fas fa-star" style="color:var(--accent-gold);margin-right:8px;"></i>Últimas Notas</span><button class="card-link" onclick="navigate('notas')">Ver todas</button></div>
+            <div class="cal-item"><div class="cal-header"><span class="cal-materia">Matemáticas</span><span class="cal-nota nota-alta">9.5</span></div><div class="progress-bar"><div class="progress-fill fill-alta" style="width:95%"></div></div></div>
+            <div class="cal-item"><div class="cal-header"><span class="cal-materia">Español</span><span class="cal-nota nota-alta">9.0</span></div><div class="progress-bar"><div class="progress-fill fill-alta" style="width:90%"></div></div></div>
+            <div class="cal-item"><div class="cal-header"><span class="cal-materia">Ciencias Naturales</span><span class="cal-nota nota-media">8.0</span></div><div class="progress-bar"><div class="progress-fill fill-media" style="width:80%"></div></div></div>
+            <div class="cal-item"><div class="cal-header"><span class="cal-materia">Historia</span><span class="cal-nota nota-alta">8.5</span></div><div class="progress-bar"><div class="progress-fill fill-alta" style="width:85%"></div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="fas fa-bell" style="color:var(--mid-blue);margin-right:8px;"></i>Notificaciones</span><button class="card-link" onclick="navigate('notificaciones')">Ver todas</button></div>
+            <div class="notif-item"><div class="notif-dot dot-green"></div><div><div class="notif-text">Proyecto de Ciencias calificado — <strong>Nota: 10</strong></div><div class="notif-time">Hace 2 horas</div></div></div>
+            <div class="notif-item"><div class="notif-dot dot-orange"></div><div><div class="notif-text">Junta de padres: Viernes 10 de Abril</div><div class="notif-time">Hace 5 horas</div></div></div>
+            <div class="notif-item"><div class="notif-dot dot-blue"></div><div><div class="notif-text">Mensaje nuevo del Prof. de Inglés</div><div class="notif-time">Ayer</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MIS CLASES -->
+    <div class="section" id="sec-clases">
+      <div class="page-title"><i class="fas fa-book-open"></i> Mis Clases</div>
+      <div class="clases-full-grid">
+        <div class="clase-full-card mat" onclick="showToast('📚 Abriendo Matemáticas...')"><div class="cf-icon"><i class="fas fa-calculator"></i></div><div class="cf-name">Matemáticas</div><div class="cf-prof">Prof. Luis García</div><div class="cf-stats"><div class="cf-stat"><div class="sv">3</div><div class="sl">Tareas</div></div><div class="cf-stat"><div class="sv">9.5</div><div class="sl">Promedio</div></div></div></div>
+        <div class="clase-full-card esp" onclick="showToast('✏️ Abriendo Español...')"><div class="cf-icon"><i class="fas fa-pen-nib"></i></div><div class="cf-name">Español</div><div class="cf-prof">Profa. María Reina</div><div class="cf-stats"><div class="cf-stat"><div class="sv">2</div><div class="sl">Tareas</div></div><div class="cf-stat"><div class="sv">9.0</div><div class="sl">Promedio</div></div></div></div>
+        <div class="clase-full-card cien" onclick="showToast('🔬 Abriendo Ciencias Naturales...')"><div class="cf-icon"><i class="fas fa-flask"></i></div><div class="cf-name">Ciencias Naturales</div><div class="cf-prof">Prof. Roberto S.</div><div class="cf-stats"><div class="cf-stat"><div class="sv">4</div><div class="sl">Tareas</div></div><div class="cf-stat"><div class="sv">8.0</div><div class="sl">Promedio</div></div></div></div>
+        <div class="clase-full-card hist" onclick="showToast('🏛️ Abriendo Historia...')"><div class="cf-icon"><i class="fas fa-landmark"></i></div><div class="cf-name">Historia</div><div class="cf-prof">Profa. Ana Martínez</div><div class="cf-stats"><div class="cf-stat"><div class="sv">2</div><div class="sl">Tareas</div></div><div class="cf-stat"><div class="sv">8.5</div><div class="sl">Promedio</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- TAREAS -->
+    <div class="section" id="sec-tareas">
+      <div class="page-title"><i class="fas fa-tasks"></i> Tareas</div>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterTareas(this,'todas')">Todas</button>
+        <button class="filter-btn" onclick="filterTareas(this,'pendiente')">Pendientes</button>
+        <button class="filter-btn" onclick="filterTareas(this,'entregada')">Entregadas</button>
+      </div>
+      <div id="tareas-list">
+        <div class="tarea-full-item" data-status="pendiente"><div class="tarea-full-icon tfi-urgente"><i class="fas fa-exclamation"></i></div><div class="tarea-full-info"><div class="tfi-name">Resumen de Lectura</div><div class="tfi-sub">Español · Vence hoy · Subir archivo PDF</div></div><div class="tfi-actions"><span class="tarea-chip chip-urgente">Hoy</span><button class="btn-entregar" onclick="openModal('Resumen de Lectura')">Entregar</button></div></div>
+        <div class="tarea-full-item" data-status="pendiente"><div class="tarea-full-icon tfi-pronto"><i class="fas fa-clock"></i></div><div class="tarea-full-info"><div class="tfi-name">Ejercicios de Fracciones</div><div class="tfi-sub">Matemáticas · Vence mañana · Subir imagen o PDF</div></div><div class="tfi-actions"><span class="tarea-chip chip-pronto">Mañana</span><button class="btn-entregar" onclick="openModal('Ejercicios de Fracciones')">Entregar</button></div></div>
+        <div class="tarea-full-item" data-status="pendiente"><div class="tarea-full-icon tfi-normal"><i class="fas fa-file-alt"></i></div><div class="tarea-full-info"><div class="tfi-name">Maqueta de la Célula</div><div class="tfi-sub">Ciencias · 30 de marzo · Subir foto de la maqueta</div></div><div class="tfi-actions"><span class="tarea-chip chip-normal">30 mar</span><button class="btn-entregar" onclick="openModal('Maqueta de la Célula')">Entregar</button></div></div>
+        <div class="tarea-full-item" data-status="pendiente"><div class="tarea-full-icon tfi-normal"><i class="fas fa-book"></i></div><div class="tarea-full-info"><div class="tfi-name">Línea del Tiempo — Revolución</div><div class="tfi-sub">Historia · 5 de abril · Subir archivo</div></div><div class="tfi-actions"><span class="tarea-chip chip-normal">5 abr</span><button class="btn-entregar" onclick="openModal('Línea del Tiempo')">Entregar</button></div></div>
+        <div class="tarea-full-item" data-status="entregada"><div class="tarea-full-icon tfi-done"><i class="fas fa-check"></i></div><div class="tarea-full-info"><div class="tfi-name">Proyecto de Ciencias</div><div class="tfi-sub">Ciencias · Entregado el 20 de marzo · Nota: 10</div></div><div class="tfi-actions"><span class="tarea-chip chip-done">Entregada</span><button class="btn-ver" onclick="showToast('💬 Retroalimentación: ¡Excelente trabajo Salma!')">Ver retroalimentación</button></div></div>
+        <div class="tarea-full-item" data-status="entregada"><div class="tarea-full-icon tfi-done"><i class="fas fa-check"></i></div><div class="tarea-full-info"><div class="tfi-name">Dictado Semanal</div><div class="tfi-sub">Español · Entregado el 15 de marzo · Nota: 9.5</div></div><div class="tfi-actions"><span class="tarea-chip chip-done">Entregada</span><button class="btn-ver" onclick="showToast('💬 Retroalimentación: Muy buena ortografía.')">Ver retroalimentación</button></div></div>
+      </div>
+    </div>
+
+    <!-- NOTAS -->
+    <div class="section" id="sec-notas">
+      <div class="page-title"><i class="fas fa-star"></i> Mis Notas</div>
+      <div class="notas-grid">
+        <div class="nota-card"><div class="nota-card-header"><div class="nota-color-dot nc-mat"></div><div class="nota-card-name">Matemáticas</div></div><div class="nota-big nota-alta">9.5</div><div class="nota-label">Promedio general</div><div class="nota-detail-row"><span>Ejercicios de Álgebra</span><span>10</span></div><div class="nota-detail-row"><span>Examen Parcial 1</span><span>9.5</span></div><div class="nota-detail-row"><span>Tarea — Fracciones</span><span style="color:var(--warning)">Pendiente</span></div></div>
+        <div class="nota-card"><div class="nota-card-header"><div class="nota-color-dot nc-esp"></div><div class="nota-card-name">Español</div></div><div class="nota-big nota-alta">9.0</div><div class="nota-label">Promedio general</div><div class="nota-detail-row"><span>Dictado Semanal</span><span>9.5</span></div><div class="nota-detail-row"><span>Resumen de Lectura</span><span style="color:var(--warning)">Pendiente</span></div><div class="nota-detail-row"><span>Examen Parcial 1</span><span>8.5</span></div></div>
+        <div class="nota-card"><div class="nota-card-header"><div class="nota-color-dot nc-cien"></div><div class="nota-card-name">Ciencias Naturales</div></div><div class="nota-big nota-media">8.0</div><div class="nota-label">Promedio general</div><div class="nota-detail-row"><span>Proyecto de Ciencias</span><span>10</span></div><div class="nota-detail-row"><span>Examen Parcial 1</span><span>7.5</span></div><div class="nota-detail-row"><span>Maqueta de la Célula</span><span style="color:var(--warning)">Pendiente</span></div></div>
+        <div class="nota-card"><div class="nota-card-header"><div class="nota-color-dot nc-hist"></div><div class="nota-card-name">Historia</div></div><div class="nota-big nota-alta">8.5</div><div class="nota-label">Promedio general</div><div class="nota-detail-row"><span>Exposición — Independencia</span><span>9.0</span></div><div class="nota-detail-row"><span>Examen Parcial 1</span><span>8.0</span></div><div class="nota-detail-row"><span>Línea del Tiempo</span><span style="color:var(--warning)">Pendiente</span></div></div>
+      </div>
+    </div>
+
+    <!-- MATERIALES -->
+    <div class="section" id="sec-materiales">
+      <div class="page-title"><i class="fas fa-folder-open"></i> Materiales Didácticos</div>
+      <div class="materiales-grid">
+        <div class="material-card" onclick="showToast('⬇️ Descargando: Introducción al Álgebra.pdf')"><div class="mat-icon-wrap pdf"><i class="fas fa-file-pdf"></i></div><div class="material-name">Introducción al Álgebra</div><div class="material-meta">Prof. García · 2.4 MB</div><span class="material-tag tag-mat">Matemáticas</span></div>
+        <div class="material-card" onclick="showToast('▶️ Abriendo video: Fracciones Explicadas')"><div class="mat-icon-wrap video"><i class="fas fa-play-circle"></i></div><div class="material-name">Fracciones Explicadas</div><div class="material-meta">Video · 12 min · Prof. García</div><span class="material-tag tag-mat">Matemáticas</span></div>
+        <div class="material-card" onclick="showToast('⬇️ Descargando: Guía de Redacción.pdf')"><div class="mat-icon-wrap pdf"><i class="fas fa-file-pdf"></i></div><div class="material-name">Guía de Redacción</div><div class="material-meta">Profa. Reina · 1.1 MB</div><span class="material-tag tag-esp">Español</span></div>
+        <div class="material-card" onclick="showToast('⬇️ Descargando: Análisis de Textos.pptx')"><div class="mat-icon-wrap ppt"><i class="fas fa-file-powerpoint"></i></div><div class="material-name">Presentación — Análisis de Textos</div><div class="material-meta">PowerPoint · Profa. Reina</div><span class="material-tag tag-esp">Español</span></div>
+        <div class="material-card" onclick="showToast('▶️ Abriendo video: La Célula y sus Partes')"><div class="mat-icon-wrap video"><i class="fas fa-play-circle"></i></div><div class="material-name">La Célula y sus Partes</div><div class="material-meta">Video · 18 min · Prof. Roberto S.</div><span class="material-tag tag-cien">Ciencias</span></div>
+        <div class="material-card" onclick="showToast('🔗 Abriendo enlace: Khan Academy Biología')"><div class="mat-icon-wrap link"><i class="fas fa-external-link-alt"></i></div><div class="material-name">Khan Academy — Biología</div><div class="material-meta">Enlace externo · Prof. Roberto S.</div><span class="material-tag tag-cien">Ciencias</span></div>
+        <div class="material-card" onclick="showToast('⬇️ Descargando: Cronología Revolución.pdf')"><div class="mat-icon-wrap pdf"><i class="fas fa-file-pdf"></i></div><div class="material-name">Cronología de la Revolución Mexicana</div><div class="material-meta">PDF · 3.2 MB · Profa. Martínez</div><span class="material-tag tag-hist">Historia</span></div>
+        <div class="material-card" onclick="showToast('⬇️ Descargando: Mapa Conceptual.pdf')"><div class="mat-icon-wrap pdf"><i class="fas fa-file-pdf"></i></div><div class="material-name">Mapa Conceptual — Independencia</div><div class="material-meta">PDF · 0.8 MB · Profa. Martínez</div><span class="material-tag tag-hist">Historia</span></div>
+      </div>
+    </div>
+
+    <!-- MENSAJES -->
+    <div class="section" id="sec-mensajes">
+      <div class="page-title"><i class="fas fa-envelope"></i> Mensajes</div>
+      <div class="mensajes-layout">
+        <div class="mensajes-list">
+          <div class="mensajes-list-header">Conversaciones</div>
+          <div class="msg-item active" onclick="openChat(this,'LG','Prof. Luis García','Profesor de Matemáticas','#e74c3c')">
+            <div class="msg-avatar" style="background:#e74c3c;">LG</div>
+            <div class="msg-info"><div class="msg-name">Prof. Luis García</div><div class="msg-preview">No olvides entregar los ejercicios...</div><div class="msg-time">10:30</div></div>
+            <div class="msg-unread"></div>
+          </div>
+          <div class="msg-item" onclick="openChat(this,'MR','Profa. María Reina','Profesora de Español','#e67e22')">
+            <div class="msg-avatar" style="background:#e67e22;">MR</div>
+            <div class="msg-info"><div class="msg-name">Profa. María Reina</div><div class="msg-preview">El resumen debe ser de 2 páginas</div><div class="msg-time">9:15</div></div>
+          </div>
+          <div class="msg-item" onclick="openChat(this,'RS','Prof. Roberto S.','Profesor de Ciencias','#27ae60')">
+            <div class="msg-avatar" style="background:#27ae60;">RS</div>
+            <div class="msg-info"><div class="msg-name">Prof. Roberto S.</div><div class="msg-preview">¡Excelente proyecto de ciencias!</div><div class="msg-time">Ayer</div></div>
+          </div>
+          <div class="msg-item" onclick="openChat(this,'AM','Profa. Ana Martínez','Profesora de Historia','#8e44ad')">
+            <div class="msg-avatar" style="background:#8e44ad;">AM</div>
+            <div class="msg-info"><div class="msg-name">Profa. Ana Martínez</div><div class="msg-preview">La línea del tiempo puede ser digital</div><div class="msg-time">Lun</div></div>
+          </div>
+        </div>
+        <div class="chat-area">
+          <div class="chat-header">
+            <div class="c-avatar" id="chat-avatar" style="background:#e74c3c;">LG</div>
+            <div><div class="c-name" id="chat-name">Prof. Luis García</div><div class="c-role" id="chat-role">Profesor de Matemáticas</div></div>
+          </div>
+          <div class="chat-messages" id="chat-messages">
+            <div><div class="bubble received">¡Hola Salma! No olvides entregar los ejercicios de fracciones mañana.</div><div class="bubble-time">10:28</div></div>
+            <div><div class="bubble sent">¡Sí profe, ya casi los termino!</div><div class="bubble-time right">10:30</div></div>
+            <div><div class="bubble received">Perfecto. Cualquier duda me avisas 😊</div><div class="bubble-time">10:31</div></div>
+          </div>
+          <div class="chat-input-area">
+            <input class="chat-input" id="chat-input" type="text" placeholder="Escribe un mensaje...">
+            <button class="chat-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICACIONES -->
+    <div class="section" id="sec-notificaciones">
+      <div class="page-title"><i class="fas fa-bell"></i> Notificaciones</div>
+      <div id="notif-full-list">
+        <div class="notif-full-item unread" onclick="markRead(this)"><div class="nfi-icon nfi-green"><i class="fas fa-star"></i></div><div class="nfi-body"><div class="nfi-title">Proyecto de Ciencias calificado</div><div class="nfi-desc">Tu proyecto obtuvo una calificación de <strong>10</strong>. ¡Felicidades! El Prof. Roberto dejó retroalimentación.</div><div class="nfi-time">Hace 2 horas</div></div></div>
+        <div class="notif-full-item unread" onclick="markRead(this)"><div class="nfi-icon nfi-red"><i class="fas fa-exclamation-triangle"></i></div><div class="nfi-body"><div class="nfi-title">Tarea urgente: Resumen de Lectura</div><div class="nfi-desc">La tarea de Español vence <strong>hoy</strong>. No olvides entregarla antes de las 11:59 PM.</div><div class="nfi-time">Hace 1 hora</div></div></div>
+        <div class="notif-full-item unread" onclick="markRead(this)"><div class="nfi-icon nfi-orange"><i class="fas fa-calendar-alt"></i></div><div class="nfi-body"><div class="nfi-title">Junta de padres de familia</div><div class="nfi-desc">Se realizará el Viernes 10 de Abril a las 4:00 PM en el salón 201. Tu tutor recibirá notificación.</div><div class="nfi-time">Hace 5 horas</div></div></div>
+        <div class="notif-full-item" onclick="markRead(this)"><div class="nfi-icon nfi-blue"><i class="fas fa-envelope"></i></div><div class="nfi-body"><div class="nfi-title">Mensaje nuevo del Prof. de Inglés</div><div class="nfi-desc">El Prof. de Inglés te envió un mensaje sobre la próxima evaluación oral.</div><div class="nfi-time">Ayer</div></div></div>
+        <div class="notif-full-item" onclick="markRead(this)"><div class="nfi-icon nfi-green"><i class="fas fa-book"></i></div><div class="nfi-body"><div class="nfi-title">Nuevo material disponible</div><div class="nfi-desc">La Profa. Martínez subió un nuevo PDF: "Mapa Conceptual — Independencia" en la sección de materiales.</div><div class="nfi-time">Hace 2 días</div></div></div>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="section" id="sec-perfil">
+      <div class="page-title"><i class="fas fa-user"></i> Mi Perfil</div>
+      <div class="perfil-card">
+        <div class="perfil-avatar-big">SX</div>
+        <div class="perfil-name">Rodríguez Chávez Salma Ximena</div>
+        <div class="perfil-nc">NC: 23111454 · Alumna activa</div>
+        <div class="perfil-row"><i class="fas fa-school"></i><span>Instituto Tecnológico de Ciudad Juárez</span></div>
+        <div class="perfil-row"><i class="fas fa-graduation-cap"></i><span>Ingeniería en Sistemas Computacionales</span></div>
+        <div class="perfil-row"><i class="fas fa-calendar"></i><span>Ciclo 2025–2026</span></div>
+        <div class="perfil-row"><i class="fas fa-envelope"></i><span>s.rodriguez@itcj.edu.mx</span></div>
+        <div class="perfil-row"><i class="fas fa-chart-bar"></i>Promedio general<span>9.0</span></div>
+        <div class="perfil-row"><i class="fas fa-check-circle"></i>Tareas entregadas<span>2 / 6</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL ENTREGA -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h3>Entregar tarea</h3>
+    <p id="modal-tarea-name">Sube tu archivo</p>
+    <div class="file-upload-area" onclick="showToast('📁 Selecciona un archivo desde tu dispositivo')">
+      <i class="fas fa-cloud-upload-alt"></i>
+      <p>Haz clic para seleccionar archivo<br><small>PDF, imagen, Word — máx. 10 MB</small></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="submitTarea()">Enviar entrega</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── NAVEGACIÓN ──
+const titles = {
+  inicio:['¡Bienvenida, Salma! 👋','Hoy es un gran día para aprender.'],
+  clases:['Mis Clases','Explora tus materias del ciclo actual.'],
+  tareas:['Tareas','Gestiona y entrega tus actividades.'],
+  notas:['Mis Notas','Revisa tu desempeño académico.'],
+  materiales:['Materiales Didácticos','Recursos subidos por tus profesores.'],
+  mensajes:['Mensajes','Comunícate con tus profesores.'],
+  notificaciones:['Notificaciones','Mantente al día con los avisos.'],
+  perfil:['Mi Perfil','Información de tu cuenta.']
+};
+
+function navigate(section) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + section).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const target = document.querySelector('[data-section="' + section + '"]');
+  if(target) target.classList.add('active');
+  if(titles[section]) {
+    document.getElementById('topbar-title').textContent = titles[section][0];
+    document.getElementById('topbar-sub').textContent = titles[section][1];
+  }
+  document.getElementById('notifDropdown').classList.remove('open');
+}
+
+// ── NOTIFICACIONES DROPDOWN ──
+function toggleNotifDropdown() {
+  document.getElementById('notifDropdown').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  if(!e.target.closest('.topbar-right')) document.getElementById('notifDropdown').classList.remove('open');
+});
+
+function markAllRead() {
+  document.getElementById('notif-badge-top').style.display = 'none';
+  document.getElementById('notif-count-badge').style.display = 'none';
+  document.querySelectorAll('.notif-full-item').forEach(el => el.classList.remove('unread'));
+  document.getElementById('notifDropdown').classList.remove('open');
+  showToast('✓ Todas las notificaciones leídas');
+}
+
+function markRead(el) {
+  el.classList.remove('unread');
+  const unread = document.querySelectorAll('.notif-full-item.unread').length;
+  const badge = document.getElementById('notif-badge-top');
+  const count = document.getElementById('notif-count-badge');
+  if(unread === 0) { badge.style.display='none'; count.style.display='none'; }
+  else { badge.textContent=unread; count.textContent=unread; }
+}
+
+// ── FILTRO TAREAS ──
+function filterTareas(btn, filter) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#tareas-list .tarea-full-item').forEach(item => {
+    item.style.display = (filter==='todas' || item.dataset.status===filter) ? 'flex' : 'none';
+  });
+}
+
+// ── MODAL ──
+let currentTarea = '';
+function openModal(nombre) {
+  currentTarea = nombre;
+  document.getElementById('modal-tarea-name').textContent = 'Entrega: ' + nombre;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+function closeModalOutside(e) { if(e.target===document.getElementById('modal-overlay')) closeModal(); }
+function submitTarea() { closeModal(); showToast('✅ Tarea "' + currentTarea + '" entregada correctamente'); }
+
+// ── CHAT ──
+const chatData = {
+  LG:[{t:'received',m:'¡Hola Salma! No olvides entregar los ejercicios de fracciones mañana.',h:'10:28'},{t:'sent',m:'¡Sí profe, ya casi los termino!',h:'10:30'},{t:'received',m:'Perfecto. Cualquier duda me avisas 😊',h:'10:31'}],
+  MR:[{t:'received',m:'Salma, el resumen de lectura debe ser de mínimo 2 páginas.',h:'9:10'},{t:'received',m:'Recuerda que vence hoy. ¡Suerte!',h:'9:15'},{t:'sent',m:'Entendido, gracias Profa.',h:'9:20'}],
+  RS:[{t:'received',m:'¡Excelente proyecto de ciencias, Salma! Obtuviste 10 🎉',h:'Ayer'},{t:'sent',m:'¡Muchas gracias profe! Me esforcé mucho.',h:'Ayer'}],
+  AM:[{t:'received',m:'La línea del tiempo puede ser digital o en papel.',h:'Lun'},{t:'sent',m:'Perfecto, haré una digital. Gracias.',h:'Lun'},{t:'received',m:'Bien, cualquier formato está bien 👍',h:'Lun'}]
+};
+
+function openChat(el, initials, name, role, color) {
+  document.querySelectorAll('.msg-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  const dot = el.querySelector('.msg-unread');
+  if(dot) dot.remove();
+  document.getElementById('chat-avatar').textContent = initials;
+  document.getElementById('chat-avatar').style.background = color;
+  document.getElementById('chat-name').textContent = name;
+  document.getElementById('chat-role').textContent = role;
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML = '';
+  (chatData[initials]||[]).forEach(m => {
+    const wrap = document.createElement('div');
+    const b = document.createElement('div');
+    b.className = 'bubble ' + m.t;
+    b.textContent = m.m;
+    const t = document.createElement('div');
+    t.className = 'bubble-time' + (m.t==='sent'?' right':'');
+    t.textContent = m.h;
+    wrap.appendChild(b); wrap.appendChild(t); msgs.appendChild(wrap);
+  });
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  const msgs = document.getElementById('chat-messages');
+  const wrap = document.createElement('div');
+  const b = document.createElement('div');
+  b.className = 'bubble sent'; b.textContent = text;
+  const t = document.createElement('div');
+  t.className = 'bubble-time right'; t.textContent = 'Ahora';
+  wrap.appendChild(b); wrap.appendChild(t); msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+  input.value = '';
+  setTimeout(() => {
+    const w2 = document.createElement('div');
+    const b2 = document.createElement('div');
+    b2.className = 'bubble received'; b2.textContent = '¡Gracias por tu mensaje! Te responderé pronto.';
+    const t2 = document.createElement('div');
+    t2.className = 'bubble-time'; t2.textContent = 'Ahora';
+    w2.appendChild(b2); w2.appendChild(t2); msgs.appendChild(w2);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1200);
+}
+
+document.getElementById('chat-input').addEventListener('keydown', function(e) {
+  if(e.key==='Enter') sendMessage();
+});
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeachTec - Acceso Alumno</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --primary: #1B396A;
+  --mid: #2a5298;
+  --gold: #D4AF37;
+  --danger: #e74c3c;
+  --success: #27ae60;
+  --white: #ffffff;
+  --muted: #6b7a99;
+  --dark: #1a2540;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--mid) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Círculos decorativos de fondo */
+body::before {
+  content: '';
+  position: fixed;
+  top: -120px; right: -120px;
+  width: 420px; height: 420px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 50%;
+  pointer-events: none;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -150px; left: -100px;
+  width: 500px; height: 500px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* HEADER CON LOGOS */
+.top-logos {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+}
+
+.logo-itcj {
+  height: 56px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.85;
+}
+
+.logo-teachtec {
+  height: 48px;
+  width: auto;
+  border-radius: 8px;
+  opacity: 0.9;
+}
+
+/* CARD PRINCIPAL */
+.login-card {
+  background: var(--white);
+  border-radius: 24px;
+  padding: 44px 40px;
+  width: 90%;
+  max-width: 440px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+  animation: cardIn 0.5s ease;
+  position: relative;
+  z-index: 5;
+}
+
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* VOLVER */
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 24px;
+  transition: color 0.2s;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: 'Montserrat', sans-serif;
+}
+.btn-back:hover { color: var(--primary); }
+
+/* BRAND */
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.brand-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--primary), var(--mid));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-size: 1.1rem;
+}
+.brand-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.5px;
+}
+.brand-name span { color: var(--gold); }
+
+.login-subtitle {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-weight: 400;
+}
+
+/* BADGE DE ROL */
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #e8f4fd;
+  color: var(--mid);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 28px;
+  letter-spacing: 0.5px;
+}
+.role-chip i { font-size: 0.75rem; }
+
+/* DIVISOR */
+.divider {
+  border: none;
+  height: 1px;
+  background: #eef0f8;
+  margin-bottom: 24px;
+}
+
+/* FORM */
+.form-group {
+  margin-bottom: 18px;
+}
+.form-label {
+  display: block;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 7px;
+  letter-spacing: 0.3px;
+}
+.input-wrap {
+  position: relative;
+}
+.input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #b0bcd4;
+  font-size: 0.9rem;
+  pointer-events: none;
+  transition: color 0.2s;
+}
+.form-input {
+  width: 100%;
+  border: 1.5px solid #dde3f0;
+  border-radius: 10px;
+  padding: 11px 14px 11px 40px;
+  font-size: 0.82rem;
+  font-family: 'Montserrat', sans-serif;
+  outline: none;
+  color: var(--dark);
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-input:focus {
+  border-color: var(--mid);
+  box-shadow: 0 0 0 3px rgba(42,82,152,0.1);
+}
+.form-input:focus + .input-icon,
+.input-wrap:focus-within .input-icon {
+  color: var(--mid);
+}
+.form-input.error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(231,76,60,0.1);
+}
+
+/* OJO CONTRASEÑA */
+.eye-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #b0bcd4;
+  font-size: 0.9rem;
+  padding: 4px;
+  transition: color 0.2s;
+}
+.eye-btn:hover { color: var(--mid); }
+
+/* ERROR MESSAGE */
+.field-error {
+  font-size: 0.68rem;
+  color: var(--danger);
+  margin-top: 5px;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.field-error.show { display: flex; animation: shake 0.3s ease; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  75%{transform:translateX(6px)}
+}
+
+/* ALERT ERROR GLOBAL */
+.alert-error {
+  background: #fde8e8;
+  border: 1px solid #f5c0c0;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  animation: alertIn 0.3s ease;
+}
+.alert-error.show { display: flex; }
+@keyframes alertIn {
+  from{opacity:0;transform:translateY(-6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.alert-error i { color: var(--danger); font-size: 1rem; flex-shrink:0; }
+.alert-error span { font-size: 0.75rem; color: #c0392b; font-weight: 600; line-height: 1.4; }
+
+/* OLVIDÉ CONTRASEÑA */
+.forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -8px;
+  margin-bottom: 22px;
+}
+.forgot-link {
+  font-size: 0.7rem;
+  color: var(--mid);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: 'Montserrat', sans-serif;
+}
+.forgot-link:hover { text-decoration: underline; }
+
+/* BOTÓN LOGIN */
+.btn-login {
+  width: 100%;
+  background: linear-gradient(135deg, var(--primary), var(--mid));
+  color: #fff;
+  border: none;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-family: 'Montserrat', sans-serif;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: 0.5px;
+}
+.btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(27,57,106,0.35); }
+.btn-login:active { transform: translateY(0); }
+.btn-login.loading { opacity: 0.75; pointer-events: none; }
+.spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* CREDENCIALES DEMO */
+.demo-hint {
+  margin-top: 20px;
+  background: #f8f9fc;
+  border: 1px solid #eef0f8;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.demo-hint p {
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.demo-hint .cred {
+  font-size: 0.73rem;
+  color: var(--dark);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.demo-hint .cred i { color: var(--mid); width: 14px; font-size: 0.7rem; }
+.demo-hint .cred:last-child { margin-bottom: 0; }
+
+/* FOOTER */
+.card-footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+/* SUCCESS STATE */
+.success-state {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 0;
+}
+.success-state.show { display: flex; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+.success-icon {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--success), #2ecc71);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  color: #fff;
+  margin-bottom: 16px;
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
+.success-state h3 { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+.success-state p { font-size: 0.78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- LOGOS SUPERIORES -->
+<div class="top-logos">
+  <img src="./img/Escudo.jpg" alt="ITCJ" class="logo-itcj">
+  <img src="./img/Logo teachtec.png" alt="TeachTec" class="logo-teachtec">
+</div>
+
+<!-- CARD DE LOGIN -->
+<div class="login-card">
+
+  <!-- VOLVER -->
+  <button class="btn-back" onclick="window.location.href='index.html'">
+    <i class="fas fa-arrow-left"></i> Volver al inicio
+  </button>
+
+  <!-- BRAND -->
+  <div class="brand-row">
+    <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+    <div class="brand-name">Teach<span>Tec</span></div>
+  </div>
+  <p class="login-subtitle">Sistema de Gestión Académica</p>
+  <div class="role-chip"><i class="fas fa-user-graduate"></i> Acceso Alumno</div>
+
+  <hr class="divider">
+
+  <!-- FORM -->
+  <div id="login-form">
+
+    <!-- ALERTA ERROR GLOBAL -->
+    <div class="alert-error" id="alert-error">
+      <i class="fas fa-times-circle"></i>
+      <span id="alert-msg">Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.</span>
+    </div>
+
+    <!-- CORREO -->
+    <div class="form-group">
+      <label class="form-label" for="correo">Correo institucional</label>
+      <div class="input-wrap">
+        <input
+          class="form-input"
+          id="correo"
+          type="email"
+          placeholder="usuario@itcj.edu.mx"
+          oninput="clearError('correo')"
+          autocomplete="email"
+        >
+        <i class="fas fa-envelope input-icon"></i>
+      </div>
+      <div class="field-error" id="err-correo">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="err-correo-msg">Ingresa tu correo institucional</span>
+      </div>
+    </div>
+
+    <!-- CONTRASEÑA -->
+    <div class="form-group">
+      <label class="form-label" for="password">Contraseña</label>
+      <div class="input-wrap">
+        <input
+          class="form-input"
+          id="password"
+          type="password"
+          placeholder="••••••••"
+          oninput="clearError('password')"
+          autocomplete="current-password"
+        >
+        <i class="fas fa-lock input-icon"></i>
+        <button class="eye-btn" onclick="togglePassword()" type="button" id="eye-btn" title="Mostrar contraseña">
+          <i class="fas fa-eye" id="eye-icon"></i>
+        </button>
+      </div>
+      <div class="field-error" id="err-password">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="err-password-msg">Ingresa tu contraseña</span>
+      </div>
+    </div>
+
+    <!-- OLVIDÉ -->
+    <div class="forgot-row">
+      <button class="forgot-link" onclick="forgotPassword()">¿Olvidaste tu contraseña?</button>
+    </div>
+
+    <!-- BOTÓN -->
+    <button class="btn-login" id="btn-login" onclick="handleLogin()">
+      <i class="fas fa-sign-in-alt"></i> Ingresar al Sistema
+    </button>
+
+    <!-- HINT DEMO -->
+    <div class="demo-hint">
+      <p>🔑 Credenciales de prueba</p>
+      <div class="cred"><i class="fas fa-envelope"></i> s.rodriguez@itcj.edu.mx</div>
+      <div class="cred"><i class="fas fa-lock"></i> alumno2024</div>
+    </div>
+  </div>
+
+  <!-- ÉXITO -->
+  <div class="success-state" id="success-state">
+    <div class="success-icon"><i class="fas fa-check"></i></div>
+    <h3>¡Acceso exitoso!</h3>
+    <p>Bienvenida, <strong>Salma Ximena</strong>.<br>Redirigiendo a tu dashboard...</p>
+  </div>
+
+  <div class="card-footer">Instituto Tecnológico de Ciudad Juárez · TeachTec 2026</div>
+</div>
+
+<script>
+// ── CREDENCIALES VÁLIDAS ──
+const USERS = [
+  { email: 's.rodriguez@itcj.edu.mx', password: 'alumno2024', name: 'Salma Ximena' },
+  { email: 'd.venegas@itcj.edu.mx',   password: 'alumno2024', name: 'Dafne Jocelyn' },
+  { email: 'g.lopez@itcj.edu.mx',     password: 'alumno2024', name: 'Gabriel Miguel' },
+];
+
+// ── LIMPIAR ERROR DE CAMPO ──
+function clearError(field) {
+  document.getElementById('err-' + field).classList.remove('show');
+  document.getElementById(field).classList.remove('error');
+  document.getElementById('alert-error').classList.remove('show');
+}
+
+// ── TOGGLE CONTRASEÑA ──
+function togglePassword() {
+  const inp = document.getElementById('password');
+  const icon = document.getElementById('eye-icon');
+  if(inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'fas fa-eye-slash';
+  } else {
+    inp.type = 'password';
+    icon.className = 'fas fa-eye';
+  }
+}
+
+// ── VALIDAR CAMPOS ──
+function validate() {
+  const email = document.getElementById('correo').value.trim();
+  const pass  = document.getElementById('password').value;
+  let valid = true;
+
+  // Validar correo vacío
+  if(!email) {
+    showFieldError('correo', 'Ingresa tu correo institucional');
+    valid = false;
+  } else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showFieldError('correo', 'El formato del correo no es válido');
+    valid = false;
+  }
+
+  // Validar contraseña vacía
+  if(!pass) {
+    showFieldError('password', 'Ingresa tu contraseña');
+    valid = false;
+  } else if(pass.length < 6) {
+    showFieldError('password', 'La contraseña debe tener al menos 6 caracteres');
+    valid = false;
+  }
+
+  return valid;
+}
+
+function showFieldError(field, msg) {
+  document.getElementById(field).classList.add('error');
+  document.getElementById('err-' + field + '-msg').textContent = msg;
+  document.getElementById('err-' + field).classList.add('show');
+}
+
+// ── MANEJAR LOGIN ──
+function handleLogin() {
+  if(!validate()) return;
+
+  const email = document.getElementById('correo').value.trim().toLowerCase();
+  const pass  = document.getElementById('password').value;
+  const btn   = document.getElementById('btn-login');
+
+  // Mostrar loading
+  btn.classList.add('loading');
+  btn.innerHTML = '<div class="spinner"></div> Verificando...';
+
+  // Simular petición al servidor
+  setTimeout(() => {
+    const user = USERS.find(u => u.email === email && u.password === pass);
+
+    if(user) {
+      // ÉXITO
+      btn.innerHTML = '<i class="fas fa-check"></i> ¡Acceso concedido!';
+      btn.style.background = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+
+      setTimeout(() => {
+        document.getElementById('login-form').style.display = 'none';
+        document.getElementById('success-state').classList.add('show');
+
+        // Redirigir al dashboard del alumno
+        setTimeout(() => {
+          window.location.href = 'Alumno1.html';
+        }, 1800);
+      }, 400);
+
+    } else {
+      // ERROR — restaurar botón
+      btn.classList.remove('loading');
+      btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Ingresar al Sistema';
+
+      // Mostrar mensaje de error según el caso
+      const emailExists = USERS.find(u => u.email === email);
+      const alertMsg = document.getElementById('alert-msg');
+
+      if(!emailExists) {
+        alertMsg.textContent = 'No encontramos una cuenta con ese correo. Verifica que sea tu correo institucional.';
+      } else {
+        alertMsg.textContent = 'Contraseña incorrecta. Inténtalo de nuevo o usa "¿Olvidaste tu contraseña?"';
+        // Marcar solo el campo de contraseña con error
+        showFieldError('password', 'Contraseña incorrecta');
+      }
+
+      document.getElementById('alert-error').classList.add('show');
+
+      // Agitar la tarjeta
+      const card = document.querySelector('.login-card');
+      card.style.animation = 'none';
+      card.style.transform = 'translateX(-8px)';
+      setTimeout(() => { card.style.transform = 'translateX(8px)'; }, 80);
+      setTimeout(() => { card.style.transform = 'translateX(-6px)'; }, 160);
+      setTimeout(() => { card.style.transform = 'translateX(6px)'; }, 240);
+      setTimeout(() => { card.style.transform = 'translateX(0)'; card.style.transition = 'transform 0.2s ease'; }, 320);
+    }
+  }, 1200);
+}
+
+// ── OLVIDÉ CONTRASEÑA ──
+function forgotPassword() {
+  const alert = document.getElementById('alert-error');
+  const msg   = document.getElementById('alert-msg');
+  msg.textContent = 'Se ha enviado un correo de recuperación a tu dirección institucional. Revisa tu bandeja.';
+  alert.style.background = '#e8fdf0';
+  alert.style.borderColor = '#a8e6c0';
+  alert.querySelector('i').style.color = '#27ae60';
+  alert.querySelector('span').style.color = '#1e8449';
+  alert.querySelector('i').className = 'fas fa-check-circle';
+  alert.classList.add('show');
+  setTimeout(() => {
+    alert.style.background = '';
+    alert.style.borderColor = '';
+    alert.querySelector('i').style.color = '';
+    alert.querySelector('span').style.color = '';
+    alert.querySelector('i').className = 'fas fa-times-circle';
+  }, 4000);
+}
+
+// ── ENTER PARA SUBMIT ──
+document.addEventListener('keydown', function(e) {
+  if(e.key === 'Enter') handleLogin();
+});
+</script>
+</body>
+</html>

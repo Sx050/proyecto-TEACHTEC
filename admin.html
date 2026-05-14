@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>TeachTec - Panel de Administración</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm;
+            background-color: #f0f2f5;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            background-color: #f0f2f5;
+        }
+        .admin-header {
+            background-color: #1a237e;
+            color: white;
+            padding: 20px;
+            margin: -15mm -15mm 20px -15mm;
+            display: table;
+            width: 100%;
+        }
+        .header-cell {
+            display: table-cell;
+            vertical-align: middle;
+        }
+        .header-title {
+            font-size: 18pt;
+            font-weight: bold;
+        }
+        .container {
+            width: 100%;
+        }
+        .grid-container {
+            display: table;
+            width: 100%;
+            border-spacing: 15px;
+        }
+        .grid-row {
+            display: table-row;
+        }
+        .card {
+            display: table-cell;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            vertical-align: top;
+            width: 50%;
+        }
+        h2 {
+            color: #1a237e;
+            border-left: 4px solid #3949ab;
+            padding-left: 10px;
+            font-size: 14pt;
+            margin-top: 0;
+        }
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .stats-table th {
+            text-align: left;
+            font-size: 9pt;
+            color: #777;
+            padding-bottom: 5px;
+        }
+        .stats-table td {
+            font-size: 11pt;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 8pt;
+            font-weight: bold;
+        }
+        .badge-active { background: #e8f5e9; color: #2e7d32; }
+        .badge-warning { background: #fff3e0; color: #ef6c00; }
+
+        /* SECCIÓN DE AYUDA INTEGRADA */
+        .help-sidebar {
+            background-color: #e3f2fd;
+            border: 1px solid #bbdefb;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .help-sidebar h3 {
+            margin-top: 0;
+            color: #0d47a1;
+            font-size: 12pt;
+        }
+        .help-item {
+            margin-bottom: 15px;
+            font-size: 10pt;
+        }
+        .help-item strong {
+            display: block;
+            color: #1565c0;
+        }
+        .action-button {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #1a237e;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 10pt;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <div class="header-cell">
+            <div class="header-title">TeachTec | Panel de Administración</div>
+            <div style="font-size: 10pt; opacity: 0.8;">Gestión de Usuarios, Roles y Configuración Institucional</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="grid-container">
+            <div class="grid-row">
+                <!-- Gestión de Usuarios -->
+                <div class="card">
+                    <h2>Gestión de Usuarios</h2>
+                    <table class="stats-table">
+                        <tr><th>Usuario</th><th>Rol</th><th>Estado</th></tr>
+                        <tr><td>G. López</td><td>Alumno</td><td><span class="badge badge-active">Activo</span></td></tr>
+                        <tr><td>S. Rodríguez</td><td>Docente</td><td><span class="badge badge-active">Activo</span></td></tr>
+                        <tr><td>Servidor App</td><td>Sistema</td><td><span class="badge badge-warning">Mantenimiento</span></td></tr>
+                    </table>
+                    <a href="#" class="action-button">Nuevo Usuario</a>
+                </div>
+
+                <!-- Configuración e Infraestructura -->
+                <div class="card">
+                    <h2>Infraestructura</h2>
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-size: 9pt; color: #666;">Almacenamiento en la Nube (AWS/Azure)</div>
+                        <div style="height: 10px; background: #eee; border-radius: 5px; margin: 5px 0;">
+                            <div style="width: 65%; height: 100%; background: #3949ab; border-radius: 5px;"></div>
+                        </div>
+                        <div style="font-size: 8pt; text-align: right;">65% en uso</div>
+                    </div>
+                    <div class="help-item">
+                        <strong>Último Respaldo Manual:</strong>
+                        <span>28/05/2026 - 03:00 AM</span>
+                    </div>
+                    <a href="#" class="action-button" style="background-color: #455a64;">Ejecutar Backup</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE AYUDA INTEGRADA (Según Requerimiento) -->
+        <div class="help-sidebar">
+            <h3>Centro de Ayuda y Soporte Técnico</h3>
+            <div class="grid-container" style="border-spacing: 0 10px;">
+                <div class="grid-row">
+                    <div style="display: table-cell; width: 50%; padding-right: 20px;">
+                        <div class="help-item">
+                            <strong>¿Cómo asignar roles?</strong>
+                            Vaya a Gestión de Usuarios, seleccione el perfil y use el menú desplegable "Rol" para cambiar entre Alumno, Docente o Administrador.
+                        </div>
+                        <div class="help-item">
+                            <strong>Configuración Institucional</strong>
+                            Permite modificar el logotipo, nombre del ciclo escolar y periodos de evaluación vigentes.
+                        </div>
+                    </div>
+                    <div style="display: table-cell; width: 50%;">
+                        <div class="help-item">
+                            <strong>Monitoreo del Servidor</strong>
+                            Si el indicador de estado muestra "Mantenimiento", las funciones de carga de archivos podrían verse limitadas temporalmente.
+                        </div>
+                        <div class="help-item">
+                            <strong>Soporte Directo</strong>
+                            <span style="color: #0d47a1;">soporte@teachtec.edu.mx</span> | Ext. 4452
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

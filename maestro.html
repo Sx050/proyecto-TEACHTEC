@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeachTec - Dashboard Docente</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --primary: #1B396A;
+  --mid: #2a5298;
+  --gold: #D4AF37;
+  --sidebar-bg: #0f2044;
+  --bg: #f0f4f9;
+  --white: #ffffff;
+  --dark: #1a2540;
+  --muted: #6b7a99;
+  --success: #27ae60;
+  --warning: #e67e22;
+  --danger: #e74c3c;
+  --purple: #8e44ad;
+  --teal: #16a085;
+  --sw: 240px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--dark);display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);background:var(--sidebar-bg);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;box-shadow:4px 0 20px rgba(0,0,0,0.2);}
+.sb-logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sb-logo .brand{font-size:1.4rem;font-weight:700;color:#fff;letter-spacing:1px;}
+.sb-logo .brand span{color:var(--gold);}
+.role-badge{display:inline-block;margin-top:6px;font-size:0.65rem;font-weight:600;background:rgba(212,175,55,0.2);color:var(--gold);border:1px solid rgba(212,175,55,0.4);padding:2px 10px;border-radius:20px;letter-spacing:1.5px;text-transform:uppercase;}
+.sb-user{padding:20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#f0c040);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--primary);font-size:1rem;flex-shrink:0;cursor:pointer;}
+.u-name{font-size:0.82rem;font-weight:600;color:#fff;}
+.u-role{font-size:0.68rem;color:var(--muted);margin-top:2px;}
+.sb-nav{padding:16px 0;flex:1;overflow-y:auto;}
+.nav-label{font-size:0.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:12px 20px 6px;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;color:rgba(255,255,255,0.6);cursor:pointer;font-size:0.82rem;font-weight:500;transition:all 0.2s;border-left:3px solid transparent;border-top:none;border-right:none;border-bottom:none;background:none;width:100%;font-family:'Montserrat',sans-serif;}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.nav-item.active{background:rgba(212,175,55,0.12);color:var(--gold);border-left-color:var(--gold);}
+.nav-item i{width:18px;text-align:center;font-size:0.9rem;}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:0.6rem;font-weight:700;padding:1px 6px;border-radius:10px;}
+.sb-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,0.08);}
+.btn-logout{display:flex;align-items:center;gap:10px;width:100%;background:rgba(231,76,60,0.15);border:1px solid rgba(231,76,60,0.3);color:#e07070;padding:9px 14px;border-radius:8px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all 0.2s;text-decoration:none;}
+.btn-logout:hover{background:rgba(231,76,60,0.28);color:#ff8080;}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:#fff;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,0.06);position:sticky;top:0;z-index:50;}
+.tb-left h2{font-size:1rem;font-weight:700;color:var(--dark);}
+.tb-left p{font-size:0.72rem;color:var(--muted);margin-top:2px;}
+.tb-right{display:flex;align-items:center;gap:16px;position:relative;}
+.icon-btn{position:relative;background:var(--bg);border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:1rem;transition:all 0.2s;}
+.icon-btn:hover{background:#e2e8f0;color:var(--primary);}
+.icon-btn .badge{position:absolute;top:4px;right:4px;background:var(--danger);color:#fff;font-size:0.5rem;font-weight:700;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+
+/* DROPDOWN */
+.notif-dropdown{position:absolute;top:52px;right:44px;width:300px;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.15);z-index:200;display:none;overflow:hidden;}
+.notif-dropdown.open{display:block;animation:fadeDown 0.2s ease;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.nd-header{padding:14px 18px;border-bottom:1px solid #f0f4f9;display:flex;justify-content:space-between;align-items:center;}
+.nd-header span{font-size:0.82rem;font-weight:700;color:var(--dark);}
+.nd-header button{background:none;border:none;font-size:0.7rem;color:var(--mid);cursor:pointer;font-family:'Montserrat',sans-serif;font-weight:600;}
+.dn-item{display:flex;gap:10px;padding:12px 18px;border-bottom:1px solid #f8f9fc;cursor:pointer;transition:background 0.15s;}
+.dn-item:hover{background:#f8f9fc;}
+.dn-item:last-child{border-bottom:none;}
+.dn-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.dot-g{background:var(--success);}
+.dot-o{background:var(--warning);}
+.dot-b{background:var(--mid);}
+.dot-r{background:var(--danger);}
+.dn-text{font-size:0.73rem;color:var(--dark);line-height:1.4;}
+.dn-time{font-size:0.63rem;color:var(--muted);margin-top:2px;}
+
+/* CONTENT */
+.content{padding:28px 32px;flex:1;}
+.section{display:none;animation:fadeIn 0.25s ease;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.page-title{font-size:1.1rem;font-weight:700;color:var(--dark);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.page-title i{color:var(--mid);}
+
+/* BANNER */
+.banner{background:linear-gradient(135deg,var(--primary) 0%,var(--mid) 100%);border-radius:16px;padding:24px 28px;display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;position:relative;overflow:hidden;}
+.banner::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.b-text h1{font-size:1.4rem;font-weight:700;color:#fff;}
+.b-text p{font-size:0.8rem;color:rgba(255,255,255,0.65);margin-top:4px;}
+.b-stats{display:flex;gap:24px;z-index:1;}
+.bs .num{font-size:1.8rem;font-weight:700;color:var(--gold);line-height:1;}
+.bs .lbl{font-size:0.65rem;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+
+/* CARDS */
+.card{background:var(--white);border-radius:14px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.card-title{font-size:0.85rem;font-weight:700;color:var(--dark);}
+.card-link{font-size:0.7rem;color:var(--mid);text-decoration:none;font-weight:600;cursor:pointer;background:none;border:none;font-family:'Montserrat',sans-serif;}
+.card-link:hover{text-decoration:underline;}
+
+/* GRID INICIO */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr 300px;gap:20px;}
+.side-col{display:flex;flex-direction:column;gap:20px;}
+
+/* ALUMNOS MINI */
+.alumno-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f4f9;}
+.alumno-row:last-child{border-bottom:none;padding-bottom:0;}
+.a-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:#fff;flex-shrink:0;}
+.a-name{font-size:0.78rem;font-weight:600;color:var(--dark);flex:1;}
+.a-estado{font-size:0.62rem;font-weight:700;padding:2px 8px;border-radius:10px;}
+.estado-ok{background:#e8fdf0;color:var(--success);}
+.estado-pend{background:#fef3e2;color:var(--warning);}
+.estado-alert{background:#fde8e8;color:var(--danger);}
+
+/* TAREAS MINI */
+.tarea-mini{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f4f9;}
+.tarea-mini:last-child{border-bottom:none;padding-bottom:0;}
+.tm-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;}
+.tm-mat{background:#fde8e8;color:var(--danger);}
+.tm-esp{background:#fef3e2;color:var(--warning);}
+.tm-cien{background:#e8fdf0;color:var(--success);}
+.tm-hist{background:#f0e8fd;color:var(--purple);}
+.tm-info{flex:1;}
+.tm-name{font-size:0.78rem;font-weight:600;color:var(--dark);}
+.tm-sub{font-size:0.67rem;color:var(--muted);margin-top:2px;}
+.tm-chip{font-size:0.6rem;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;}
+.chip-pend{background:#fde8e8;color:var(--danger);}
+.chip-rev{background:#fef3e2;color:var(--warning);}
+.chip-done{background:#e8fdf0;color:var(--success);}
+
+/* NOTIF MINI */
+.notif-mini{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f0f4f9;}
+.notif-mini:last-child{border-bottom:none;padding-bottom:0;}
+.nm-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.nm-text{font-size:0.73rem;color:var(--dark);line-height:1.4;}
+.nm-time{font-size:0.63rem;color:var(--muted);margin-top:2px;}
+
+/* === CURSOS === */
+.cursos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;}
+.curso-card{border-radius:14px;padding:22px;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;}
+.curso-card:hover{transform:translateY(-4px);box-shadow:0 10px 28px rgba(0,0,0,0.15);}
+.cc-mat{background:linear-gradient(135deg,#e74c3c,#c0392b);}
+.cc-esp{background:linear-gradient(135deg,#e67e22,#d35400);}
+.cc-cien{background:linear-gradient(135deg,#27ae60,#1e8449);}
+.cc-hist{background:linear-gradient(135deg,#8e44ad,#6c3483);}
+.cc-icon{font-size:2rem;color:rgba(255,255,255,0.85);margin-bottom:14px;}
+.cc-name{font-size:1rem;font-weight:700;color:#fff;}
+.cc-group{font-size:0.72rem;color:rgba(255,255,255,0.7);margin-top:4px;}
+.cc-stats{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;}
+.cc-stat{background:rgba(255,255,255,0.18);border-radius:8px;padding:6px 12px;text-align:center;}
+.cc-stat .sv{font-size:0.95rem;font-weight:700;color:#fff;}
+.cc-stat .sl{font-size:0.58rem;color:rgba(255,255,255,0.7);text-transform:uppercase;}
+.cc-actions{display:flex;gap:8px;margin-top:14px;}
+.cc-btn{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#fff;font-size:0.65rem;font-weight:600;padding:5px 12px;border-radius:20px;font-family:'Montserrat',sans-serif;cursor:pointer;transition:background 0.2s;}
+.cc-btn:hover{background:rgba(255,255,255,0.35);}
+
+/* === GESTIÓN DE TAREAS === */
+.nueva-tarea-form{background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.06);margin-bottom:24px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group.full{grid-column:span 2;}
+.form-label{font-size:0.75rem;font-weight:600;color:var(--dark);}
+.form-input,.form-select,.form-textarea{border:1px solid #dde3f0;border-radius:8px;padding:9px 12px;font-size:0.78rem;font-family:'Montserrat',sans-serif;outline:none;transition:border 0.2s;color:var(--dark);background:#fff;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--mid);}
+.form-textarea{resize:vertical;min-height:80px;}
+.btn-publish{background:var(--primary);color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all 0.2s;display:flex;align-items:center;gap:8px;}
+.btn-publish:hover{background:var(--mid);}
+
+.tareas-pub-list{background:#fff;border-radius:14px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+.tpub-item{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #f0f4f9;}
+.tpub-item:last-child{border-bottom:none;padding-bottom:0;}
+.tpub-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.tpub-info{flex:1;}
+.tpub-name{font-size:0.82rem;font-weight:600;color:var(--dark);}
+.tpub-sub{font-size:0.69rem;color:var(--muted);margin-top:3px;}
+.tpub-prog{display:flex;align-items:center;gap:10px;}
+.prog-num{font-size:0.82rem;font-weight:700;color:var(--dark);}
+.prog-label{font-size:0.65rem;color:var(--muted);}
+.prog-bar-wrap{width:80px;height:6px;background:#eef0f5;border-radius:10px;overflow:hidden;}
+.prog-bar-fill{height:100%;border-radius:10px;background:var(--success);}
+.tpub-actions{display:flex;gap:8px;}
+.btn-sm{border:none;padding:6px 12px;border-radius:7px;font-size:0.7rem;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all 0.2s;}
+.btn-sm-blue{background:#e8f4fd;color:var(--mid);}
+.btn-sm-blue:hover{background:#cce4f7;}
+.btn-sm-red{background:#fde8e8;color:var(--danger);}
+.btn-sm-red:hover{background:#fbd0d0;}
+
+/* === LISTA DE ALUMNOS === */
+.alumno-table-wrap{background:#fff;border-radius:14px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+.table-toolbar{display:flex;gap:12px;margin-bottom:18px;align-items:center;flex-wrap:wrap;}
+.search-input{flex:1;min-width:180px;border:1px solid #dde3f0;border-radius:8px;padding:8px 14px;font-size:0.78rem;font-family:'Montserrat',sans-serif;outline:none;}
+.search-input:focus{border-color:var(--mid);}
+.grupo-sel{border:1px solid #dde3f0;border-radius:8px;padding:8px 12px;font-size:0.78rem;font-family:'Montserrat',sans-serif;outline:none;color:var(--dark);}
+.at-table{width:100%;border-collapse:collapse;}
+.at-table th{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:10px 14px;text-align:left;border-bottom:2px solid #f0f4f9;}
+.at-table td{font-size:0.78rem;padding:12px 14px;border-bottom:1px solid #f8f9fc;color:var(--dark);}
+.at-table tr:hover td{background:#f8faff;}
+.at-table tr:last-child td{border-bottom:none;}
+.at-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;color:#fff;}
+.at-name{display:flex;align-items:center;gap:10px;}
+.prog-pill{font-size:0.65rem;font-weight:700;padding:3px 9px;border-radius:20px;}
+.pill-high{background:#e8fdf0;color:var(--success);}
+.pill-mid{background:#fef3e2;color:var(--warning);}
+.pill-low{background:#fde8e8;color:var(--danger);}
+.btn-msg{background:var(--bg);border:none;padding:5px 10px;border-radius:6px;font-size:0.68rem;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;color:var(--mid);transition:all 0.2s;}
+.btn-msg:hover{background:#dde8f8;color:var(--primary);}
+
+/* === CALIFICACIONES === */
+.cal-toolbar{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+.cal-sel{border:1px solid #dde3f0;border-radius:8px;padding:8px 12px;font-size:0.78rem;font-family:'Montserrat',sans-serif;outline:none;color:var(--dark);}
+.cal-table-wrap{background:#fff;border-radius:14px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+.cal-table{width:100%;border-collapse:collapse;}
+.cal-table th{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:10px 14px;text-align:left;border-bottom:2px solid #f0f4f9;}
+.cal-table td{font-size:0.78rem;padding:12px 14px;border-bottom:1px solid #f8f9fc;color:var(--dark);}
+.cal-table tr:hover td{background:#f8faff;}
+.cal-table tr:last-child td{border-bottom:none;}
+.nota-input{border:1px solid #dde3f0;border-radius:6px;padding:4px 8px;width:60px;font-size:0.78rem;font-family:'Montserrat',sans-serif;text-align:center;outline:none;}
+.nota-input:focus{border-color:var(--mid);}
+.btn-guardar{background:var(--success);color:#fff;border:none;padding:5px 12px;border-radius:6px;font-size:0.68rem;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;}
+.btn-guardar:hover{background:#1e8449;}
+
+/* === REPORTES === */
+.reportes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:24px;}
+.reporte-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.06);cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;gap:10px;}
+.reporte-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,0.1);}
+.rep-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.ri-blue{background:#e8f4fd;color:var(--mid);}
+.ri-green{background:#e8fdf0;color:var(--success);}
+.ri-orange{background:#fef3e2;color:var(--warning);}
+.ri-purple{background:#f0e8fd;color:var(--purple);}
+.rep-name{font-size:0.82rem;font-weight:700;color:var(--dark);}
+.rep-desc{font-size:0.7rem;color:var(--muted);}
+.rep-btn{background:var(--bg);border:none;padding:7px 14px;border-radius:8px;font-size:0.72rem;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;color:var(--mid);transition:all 0.2s;align-self:flex-start;}
+.rep-btn:hover{background:#dde8f8;color:var(--primary);}
+
+/* === MENSAJES === */
+.mensajes-layout{display:grid;grid-template-columns:260px 1fr;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.06);overflow:hidden;height:520px;}
+.msg-list{border-right:1px solid #f0f4f9;overflow-y:auto;}
+.msg-list-header{padding:16px 18px;font-size:0.8rem;font-weight:700;color:var(--dark);border-bottom:1px solid #f0f4f9;}
+.msg-item{padding:14px 18px;cursor:pointer;border-bottom:1px solid #f8f9fc;transition:background 0.15s;display:flex;gap:10px;align-items:flex-start;}
+.msg-item:hover,.msg-item.active{background:#f0f4fb;}
+.msg-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;color:#fff;}
+.msg-inf{flex:1;min-width:0;}
+.msg-name{font-size:0.78rem;font-weight:600;color:var(--dark);}
+.msg-prev{font-size:0.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+.msg-time{font-size:0.62rem;color:var(--muted);}
+.msg-unread{width:8px;height:8px;border-radius:50%;background:var(--mid);margin-top:4px;flex-shrink:0;}
+.chat-area{display:flex;flex-direction:column;}
+.chat-hdr{padding:16px 20px;border-bottom:1px solid #f0f4f9;display:flex;align-items:center;gap:12px;}
+.ch-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:#fff;}
+.ch-name{font-size:0.85rem;font-weight:700;color:var(--dark);}
+.ch-role{font-size:0.68rem;color:var(--muted);}
+.chat-msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;}
+.bubble{max-width:68%;padding:10px 14px;border-radius:14px;font-size:0.78rem;line-height:1.5;}
+.bubble.recv{background:#f0f4f9;color:var(--dark);border-bottom-left-radius:4px;align-self:flex-start;}
+.bubble.sent{background:var(--primary);color:#fff;border-bottom-right-radius:4px;align-self:flex-end;}
+.b-time{font-size:0.6rem;color:var(--muted);margin-top:4px;}
+.b-time.right{text-align:right;}
+.chat-inp-area{padding:14px 18px;border-top:1px solid #f0f4f9;display:flex;gap:10px;align-items:center;}
+.chat-inp{flex:1;border:1px solid #dde3f0;border-radius:24px;padding:9px 16px;font-size:0.78rem;font-family:'Montserrat',sans-serif;outline:none;transition:border 0.2s;}
+.chat-inp:focus{border-color:var(--mid);}
+.chat-send{background:var(--primary);border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:0.9rem;transition:background 0.2s;}
+.chat-send:hover{background:var(--mid);}
+
+/* === NOTIFICACIONES === */
+.nf-item{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,0.05);cursor:pointer;transition:all 0.2s;}
+.nf-item:hover{box-shadow:0 4px 16px rgba(0,0,0,0.1);}
+.nf-item.unread{border-left:4px solid var(--mid);}
+.nf-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.ni-g{background:#e8fdf0;color:var(--success);}
+.ni-o{background:#fef3e2;color:var(--warning);}
+.ni-b{background:#e8f4fd;color:var(--mid);}
+.ni-r{background:#fde8e8;color:var(--danger);}
+.ni-p{background:#f0e8fd;color:var(--purple);}
+.nf-body{flex:1;}
+.nf-title{font-size:0.82rem;font-weight:600;color:var(--dark);}
+.nf-desc{font-size:0.72rem;color:var(--muted);margin-top:3px;line-height:1.4;}
+.nf-time{font-size:0.65rem;color:var(--muted);margin-top:6px;}
+
+/* === PERFIL === */
+.perfil-card{background:#fff;border-radius:14px;padding:32px;box-shadow:0 2px 12px rgba(0,0,0,0.06);max-width:480px;}
+.p-av-big{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#f0c040);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;color:var(--primary);margin-bottom:16px;}
+.p-name{font-size:1.1rem;font-weight:700;color:var(--dark);}
+.p-role{font-size:0.78rem;color:var(--muted);margin-top:4px;margin-bottom:20px;}
+.p-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #f0f4f9;font-size:0.8rem;}
+.p-row:last-child{border-bottom:none;}
+.p-row i{color:var(--mid);width:18px;}
+.p-row span:last-child{color:var(--muted);margin-left:auto;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:300;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;animation:fadeIn 0.2s;}
+.modal{background:#fff;border-radius:16px;padding:28px;width:90%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:6px;color:var(--dark);}
+.modal p{font-size:0.78rem;color:var(--muted);margin-bottom:18px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
+.btn-primary{background:var(--primary);color:#fff;border:none;padding:9px 20px;border-radius:8px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;}
+.btn-secondary{background:#f0f4f9;color:var(--dark);border:none;padding:9px 20px;border-radius:8px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--dark);color:#fff;padding:12px 20px;border-radius:10px;font-size:0.78rem;font-weight:600;z-index:400;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.2);}
+.toast.show{display:block;animation:slideUp 0.3s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="brand">Teach<span>Tec</span></div>
+    <span class="role-badge">Docente</span>
+  </div>
+  <div class="sb-user">
+    <div class="avatar" onclick="nav('perfil')" title="Ver perfil">LG</div>
+    <div>
+      <div class="u-name">Prof. Luis García</div>
+      <div class="u-role">Docente · Matemáticas</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-label">Menú</div>
+    <button class="nav-item active" data-s="inicio" onclick="nav('inicio')"><i class="fas fa-home"></i> Inicio</button>
+    <button class="nav-item" data-s="cursos" onclick="nav('cursos')"><i class="fas fa-chalkboard"></i> Mis Cursos</button>
+    <button class="nav-item" data-s="tareas" onclick="nav('tareas')"><i class="fas fa-tasks"></i> Gestión de Tareas</button>
+    <button class="nav-item" data-s="alumnos" onclick="nav('alumnos')"><i class="fas fa-users"></i> Lista de Alumnos</button>
+    <button class="nav-item" data-s="calificaciones" onclick="nav('calificaciones')"><i class="fas fa-star"></i> Calificaciones</button>
+    <button class="nav-item" data-s="reportes" onclick="nav('reportes')"><i class="fas fa-chart-bar"></i> Reportes</button>
+    <div class="nav-label" style="margin-top:8px;">Comunicación</div>
+    <button class="nav-item" data-s="mensajes" onclick="nav('mensajes')"><i class="fas fa-envelope"></i> Mensajes<span class="nav-badge">2</span></button>
+    <button class="nav-item" data-s="notificaciones" onclick="nav('notificaciones')"><i class="fas fa-bell"></i> Notificaciones<span class="nav-badge" id="nb">4</span></button>
+  </nav>
+  <div class="sb-footer">
+    <a href="index.html" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="tb-left">
+      <h2 id="tb-title">¡Buenos días, Prof. García! 👋</h2>
+      <p id="tb-sub">Panel docente · Instituto Tecnológico de Ciudad Juárez</p>
+    </div>
+    <div class="tb-right">
+      <button class="icon-btn" onclick="toggleDD()" title="Notificaciones">
+        <i class="fas fa-bell"></i>
+        <span class="badge" id="badge-top">4</span>
+      </button>
+      <button class="icon-btn" onclick="nav('mensajes')" title="Mensajes">
+        <i class="fas fa-envelope"></i>
+        <span class="badge">2</span>
+      </button>
+      <div class="avatar" style="width:36px;height:36px;font-size:0.85rem;" onclick="nav('perfil')" title="Perfil">LG</div>
+
+      <!-- DROPDOWN -->
+      <div class="notif-dropdown" id="dd">
+        <div class="nd-header"><span>Notificaciones</span><button onclick="markAll()">Marcar todas leídas</button></div>
+        <div class="dn-item" onclick="nav('alumnos')"><div class="dn-dot dot-r"></div><div><div class="dn-text">Carlos Mendoza no entregó la tarea de <strong>Matemáticas</strong></div><div class="dn-time">Hace 30 min</div></div></div>
+        <div class="dn-item" onclick="nav('tareas')"><div class="dn-dot dot-g"></div><div><div class="dn-text">18 entregas nuevas en <strong>Ciencias — Maqueta</strong></div><div class="dn-time">Hace 1 hora</div></div></div>
+        <div class="dn-item" onclick="nav('mensajes')"><div class="dn-dot dot-b"></div><div><div class="dn-text">Mensaje nuevo de <strong>Salma Ximena</strong></div><div class="dn-time">Hace 2 horas</div></div></div>
+        <div class="dn-item" onclick="nav('reportes')"><div class="dn-dot dot-o"></div><div><div class="dn-text">Reporte grupal generado y listo</div><div class="dn-time">Hace 3 horas</div></div></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ── INICIO ── -->
+    <div class="section active" id="sec-inicio">
+      <div class="banner">
+        <div class="b-text">
+          <h1>Dashboard del Docente</h1>
+          <p>Ciclo Escolar 2025–2026 · Instituto Tecnológico de Ciudad Juárez</p>
+        </div>
+        <div class="b-stats">
+          <div class="bs"><div class="num">4</div><div class="lbl">Cursos</div></div>
+          <div class="bs"><div class="num">102</div><div class="lbl">Alumnos</div></div>
+          <div class="bs"><div class="num">8</div><div class="lbl">Tareas act.</div></div>
+          <div class="bs"><div class="num">9.1</div><div class="lbl">Promedio</div></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- TAREAS RECIENTES -->
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fas fa-tasks" style="color:var(--warning);margin-right:8px;"></i>Tareas Publicadas</span><button class="card-link" onclick="nav('tareas')">Ver todas</button></div>
+          <div class="tarea-mini"><div class="tm-icon tm-mat"><i class="fas fa-calculator"></i></div><div class="tm-info"><div class="tm-name">Ejercicios de Fracciones</div><div class="tm-sub">Matemáticas · Vence mañana</div></div><span class="tm-chip chip-pend">18/25 ent.</span></div>
+          <div class="tarea-mini"><div class="tm-icon tm-esp"><i class="fas fa-pen-nib"></i></div><div class="tm-info"><div class="tm-name">Resumen de Lectura</div><div class="tm-sub">Español · Vence hoy</div></div><span class="tm-chip chip-rev">5/25 ent.</span></div>
+          <div class="tarea-mini"><div class="tm-icon tm-cien"><i class="fas fa-flask"></i></div><div class="tm-info"><div class="tm-name">Maqueta de la Célula</div><div class="tm-sub">Ciencias · 30 mar</div></div><span class="tm-chip chip-pend">20/25 ent.</span></div>
+          <div class="tarea-mini"><div class="tm-icon tm-hist"><i class="fas fa-landmark"></i></div><div class="tm-info"><div class="tm-name">Línea del Tiempo</div><div class="tm-sub">Historia · 5 abr</div></div><span class="tm-chip chip-done">25/25 ent.</span></div>
+        </div>
+
+        <!-- ALUMNOS CON ALERTA -->
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="fas fa-exclamation-triangle" style="color:var(--danger);margin-right:8px;"></i>Alertas de Incumplimiento</span><button class="card-link" onclick="nav('alumnos')">Ver todos</button></div>
+          <div class="alumno-row"><div class="a-avatar" style="background:#e74c3c;">CM</div><div class="a-name">Carlos Mendoza</div><span class="a-estado estado-alert">Sin entrega</span></div>
+          <div class="alumno-row"><div class="a-avatar" style="background:#e67e22;">JR</div><div class="a-name">Juan Ramírez</div><span class="a-estado estado-alert">Sin entrega</span></div>
+          <div class="alumno-row"><div class="a-avatar" style="background:#27ae60;">SX</div><div class="a-name">Salma Ximena</div><span class="a-estado estado-pend">1 pendiente</span></div>
+          <div class="alumno-row"><div class="a-avatar" style="background:#2a5298;">DJ</div><div class="a-name">Dafne Jocelyn</div><span class="a-estado estado-ok">Al corriente</span></div>
+          <div class="alumno-row"><div class="a-avatar" style="background:#8e44ad;">GM</div><div class="a-name">Gabriel Miguel</div><span class="a-estado estado-ok">Al corriente</span></div>
+        </div>
+
+        <!-- SIDE COL -->
+        <div class="side-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="fas fa-bell" style="color:var(--mid);margin-right:8px;"></i>Notificaciones</span><button class="card-link" onclick="nav('notificaciones')">Ver todas</button></div>
+            <div class="notif-mini"><div class="nm-dot dot-r"></div><div><div class="nm-text">Carlos Mendoza no entregó tarea de Matemáticas</div><div class="nm-time">Hace 30 min</div></div></div>
+            <div class="notif-mini"><div class="nm-dot dot-g"></div><div><div class="nm-text">18 entregas nuevas — Maqueta de la Célula</div><div class="nm-time">Hace 1 hora</div></div></div>
+            <div class="notif-mini"><div class="nm-dot dot-b"></div><div><div class="nm-text">Mensaje nuevo de Salma Ximena</div><div class="nm-time">Hace 2 horas</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="fas fa-chart-line" style="color:var(--success);margin-right:8px;"></i>Promedio por Grupo</span></div>
+            <div class="cal-item" style="margin-bottom:12px;">
+              <div class="cal-header" style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:0.75rem;font-weight:600;">Matemáticas 1A</span><span style="font-size:0.8rem;font-weight:700;color:var(--success);">9.2</span></div>
+              <div style="height:6px;background:#eef0f5;border-radius:10px;overflow:hidden;"><div style="height:100%;border-radius:10px;background:var(--success);width:92%;"></div></div>
+            </div>
+            <div class="cal-item" style="margin-bottom:12px;">
+              <div class="cal-header" style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:0.75rem;font-weight:600;">Matemáticas 2B</span><span style="font-size:0.8rem;font-weight:700;color:var(--warning);">8.4</span></div>
+              <div style="height:6px;background:#eef0f5;border-radius:10px;overflow:hidden;"><div style="height:100%;border-radius:10px;background:var(--warning);width:84%;"></div></div>
+            </div>
+            <div class="cal-item">
+              <div class="cal-header" style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:0.75rem;font-weight:600;">Álgebra 3A</span><span style="font-size:0.8rem;font-weight:700;color:var(--success);">9.5</span></div>
+              <div style="height:6px;background:#eef0f5;border-radius:10px;overflow:hidden;"><div style="height:100%;border-radius:10px;background:var(--success);width:95%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MIS CURSOS ── -->
+    <div class="section" id="sec-cursos">
+      <div class="page-title"><i class="fas fa-chalkboard"></i> Mis Cursos</div>
+      <div class="cursos-grid">
+        <div class="curso-card cc-mat" onclick="showToast('📐 Abriendo Matemáticas 1A...')">
+          <div class="cc-icon"><i class="fas fa-calculator"></i></div>
+          <div class="cc-name">Matemáticas</div>
+          <div class="cc-group">Grupo 1A · 25 alumnos</div>
+          <div class="cc-stats">
+            <div class="cc-stat"><div class="sv">8</div><div class="sl">Tareas</div></div>
+            <div class="cc-stat"><div class="sv">9.2</div><div class="sl">Promedio</div></div>
+            <div class="cc-stat"><div class="sv">92%</div><div class="sl">Entrega</div></div>
+          </div>
+          <div class="cc-actions">
+            <button class="cc-btn" onclick="event.stopPropagation();nav('tareas')">Tareas</button>
+            <button class="cc-btn" onclick="event.stopPropagation();nav('alumnos')">Alumnos</button>
+          </div>
+        </div>
+        <div class="curso-card cc-esp" onclick="showToast('✏️ Abriendo Matemáticas 2B...')">
+          <div class="cc-icon"><i class="fas fa-calculator"></i></div>
+          <div class="cc-name">Matemáticas</div>
+          <div class="cc-group">Grupo 2B · 28 alumnos</div>
+          <div class="cc-stats">
+            <div class="cc-stat"><div class="sv">6</div><div class="sl">Tareas</div></div>
+            <div class="cc-stat"><div class="sv">8.4</div><div class="sl">Promedio</div></div>
+            <div class="cc-stat"><div class="sv">85%</div><div class="sl">Entrega</div></div>
+          </div>
+          <div class="cc-actions">
+            <button class="cc-btn" onclick="event.stopPropagation();nav('tareas')">Tareas</button>
+            <button class="cc-btn" onclick="event.stopPropagation();nav('alumnos')">Alumnos</button>
+          </div>
+        </div>
+        <div class="curso-card cc-cien" onclick="showToast('🔢 Abriendo Álgebra 3A...')">
+          <div class="cc-icon"><i class="fas fa-superscript"></i></div>
+          <div class="cc-name">Álgebra</div>
+          <div class="cc-group">Grupo 3A · 24 alumnos</div>
+          <div class="cc-stats">
+            <div class="cc-stat"><div class="sv">7</div><div class="sl">Tareas</div></div>
+            <div class="cc-stat"><div class="sv">9.5</div><div class="sl">Promedio</div></div>
+            <div class="cc-stat"><div class="sv">97%</div><div class="sl">Entrega</div></div>
+          </div>
+          <div class="cc-actions">
+            <button class="cc-btn" onclick="event.stopPropagation();nav('tareas')">Tareas</button>
+            <button class="cc-btn" onclick="event.stopPropagation();nav('alumnos')">Alumnos</button>
+          </div>
+        </div>
+        <div class="curso-card cc-hist" onclick="showToast('📐 Abriendo Geometría 1C...')">
+          <div class="cc-icon"><i class="fas fa-draw-polygon"></i></div>
+          <div class="cc-name">Geometría</div>
+          <div class="cc-group">Grupo 1C · 25 alumnos</div>
+          <div class="cc-stats">
+            <div class="cc-stat"><div class="sv">5</div><div class="sl">Tareas</div></div>
+            <div class="cc-stat"><div class="sv">8.8</div><div class="sl">Promedio</div></div>
+            <div class="cc-stat"><div class="sv">89%</div><div class="sl">Entrega</div></div>
+          </div>
+          <div class="cc-actions">
+            <button class="cc-btn" onclick="event.stopPropagation();nav('tareas')">Tareas</button>
+            <button class="cc-btn" onclick="event.stopPropagation();nav('alumnos')">Alumnos</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GESTIÓN DE TAREAS ── -->
+    <div class="section" id="sec-tareas">
+      <div class="page-title"><i class="fas fa-tasks"></i> Gestión de Tareas</div>
+
+      <!-- FORMULARIO NUEVA TAREA -->
+      <div class="nueva-tarea-form">
+        <div class="card-header" style="margin-bottom:18px;">
+          <span class="card-title"><i class="fas fa-plus-circle" style="color:var(--mid);margin-right:8px;"></i>Crear Nueva Actividad</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Título de la tarea *</label><input class="form-input" id="f-titulo" placeholder="Ej. Ejercicios de Geometría" type="text"></div>
+          <div class="form-group"><label class="form-label">Curso *</label>
+            <select class="form-select" id="f-curso">
+              <option value="">Seleccionar curso...</option>
+              <option>Matemáticas — Grupo 1A</option>
+              <option>Matemáticas — Grupo 2B</option>
+              <option>Álgebra — Grupo 3A</option>
+              <option>Geometría — Grupo 1C</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Fecha límite de entrega *</label><input class="form-input" id="f-fecha" type="date"></div>
+          <div class="form-group"><label class="form-label">Tipo de entrega</label>
+            <select class="form-select" id="f-tipo">
+              <option>Archivo PDF</option>
+              <option>Imagen</option>
+              <option>Documento Word</option>
+              <option>Cualquier formato</option>
+            </select>
+          </div>
+          <div class="form-group full"><label class="form-label">Descripción / Instrucciones *</label><textarea class="form-textarea" id="f-desc" placeholder="Escribe aquí las instrucciones detalladas para el alumno..."></textarea></div>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn-publish" onclick="publicarTarea()"><i class="fas fa-paper-plane"></i> Publicar Tarea</button>
+        </div>
+      </div>
+
+      <!-- TAREAS PUBLICADAS -->
+      <div class="tareas-pub-list">
+        <div class="card-header"><span class="card-title"><i class="fas fa-list" style="color:var(--mid);margin-right:8px;"></i>Tareas Publicadas</span></div>
+        <div id="tareas-pub">
+          <div class="tpub-item">
+            <div class="tpub-icon tm-mat"><i class="fas fa-calculator"></i></div>
+            <div class="tpub-info"><div class="tpub-name">Ejercicios de Fracciones</div><div class="tpub-sub">Matemáticas 1A · Vence: mañana · Tipo: PDF</div></div>
+            <div class="tpub-prog"><div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:72%"></div></div><div><div class="prog-num">18/25</div><div class="prog-label">entregas</div></div></div>
+            <div class="tpub-actions">
+              <button class="btn-sm btn-sm-blue" onclick="openCalModal('Ejercicios de Fracciones')"><i class="fas fa-star"></i> Calificar</button>
+              <button class="btn-sm btn-sm-red" onclick="showToast('🗑️ Tarea eliminada')"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+          <div class="tpub-item">
+            <div class="tpub-icon tm-esp"><i class="fas fa-pen-nib"></i></div>
+            <div class="tpub-info"><div class="tpub-name">Resumen de Lectura</div><div class="tpub-sub">Español · Vence: hoy · Tipo: PDF</div></div>
+            <div class="tpub-prog"><div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:20%;background:var(--danger)"></div></div><div><div class="prog-num">5/25</div><div class="prog-label">entregas</div></div></div>
+            <div class="tpub-actions">
+              <button class="btn-sm btn-sm-blue" onclick="openCalModal('Resumen de Lectura')"><i class="fas fa-star"></i> Calificar</button>
+              <button class="btn-sm btn-sm-red" onclick="showToast('🗑️ Tarea eliminada')"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+          <div class="tpub-item">
+            <div class="tpub-icon tm-cien"><i class="fas fa-flask"></i></div>
+            <div class="tpub-info"><div class="tpub-name">Maqueta de la Célula</div><div class="tpub-sub">Ciencias · Vence: 30 mar · Tipo: Imagen</div></div>
+            <div class="tpub-prog"><div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:80%"></div></div><div><div class="prog-num">20/25</div><div class="prog-label">entregas</div></div></div>
+            <div class="tpub-actions">
+              <button class="btn-sm btn-sm-blue" onclick="openCalModal('Maqueta de la Célula')"><i class="fas fa-star"></i> Calificar</button>
+              <button class="btn-sm btn-sm-red" onclick="showToast('🗑️ Tarea eliminada')"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+          <div class="tpub-item">
+            <div class="tpub-icon tm-hist"><i class="fas fa-landmark"></i></div>
+            <div class="tpub-info"><div class="tpub-name">Línea del Tiempo — Revolución</div><div class="tpub-sub">Historia · Vence: 5 abr · Tipo: Cualquier formato</div></div>
+            <div class="tpub-prog"><div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:100%"></div></div><div><div class="prog-num">25/25</div><div class="prog-label">entregas</div></div></div>
+            <div class="tpub-actions">
+              <button class="btn-sm btn-sm-blue" onclick="openCalModal('Línea del Tiempo')"><i class="fas fa-star"></i> Calificar</button>
+              <button class="btn-sm btn-sm-red" onclick="showToast('🗑️ Tarea eliminada')"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LISTA DE ALUMNOS ── -->
+    <div class="section" id="sec-alumnos">
+      <div class="page-title"><i class="fas fa-users"></i> Lista de Alumnos</div>
+      <div class="alumno-table-wrap">
+        <div class="table-toolbar">
+          <input class="search-input" id="search-alumno" placeholder="🔍  Buscar alumno..." oninput="filtrarAlumnos()">
+          <select class="grupo-sel" onchange="showToast('Filtrando grupo...')">
+            <option>Todos los grupos</option>
+            <option>Matemáticas 1A</option>
+            <option>Matemáticas 2B</option>
+            <option>Álgebra 3A</option>
+            <option>Geometría 1C</option>
+          </select>
+          <button class="btn-publish" style="padding:8px 16px;font-size:0.72rem;" onclick="showToast('📧 Notificación enviada al grupo')"><i class="fas fa-bell"></i> Notificar grupo</button>
+        </div>
+        <table class="at-table" id="at-table">
+          <thead><tr><th>Alumno</th><th>No. Control</th><th>Grupo</th><th>Promedio</th><th>Entregas</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody id="tbody-alumnos">
+            <tr><td><div class="at-name"><div class="at-av" style="background:#27ae60;">SX</div>Rodríguez Chávez Salma Ximena</div></td><td>23111454</td><td>Matemáticas 1A</td><td><strong style="color:var(--success)">9.5</strong></td><td>5/6</td><td><span class="prog-pill pill-high">Al corriente</span></td><td><button class="btn-msg" onclick="nav('mensajes')"><i class="fas fa-envelope"></i> Mensaje</button></td></tr>
+            <tr><td><div class="at-name"><div class="at-av" style="background:#2a5298;">DJ</div>Venegas Hernández Dafne Jocelyn</div></td><td>23111445</td><td>Matemáticas 1A</td><td><strong style="color:var(--success)">9.0</strong></td><td>6/6</td><td><span class="prog-pill pill-high">Al corriente</span></td><td><button class="btn-msg" onclick="nav('mensajes')"><i class="fas fa-envelope"></i> Mensaje</button></td></tr>
+            <tr><td><div class="at-name"><div class="at-av" style="background:#8e44ad;">GM</div>López Vargas Gabriel Miguel</div></td><td>23111482</td><td>Álgebra 3A</td><td><strong style="color:var(--success)">9.2</strong></td><td>6/6</td><td><span class="prog-pill pill-high">Al corriente</span></td><td><button class="btn-msg" onclick="nav('mensajes')"><i class="fas fa-envelope"></i> Mensaje</button></td></tr>
+            <tr><td><div class="at-name"><div class="at-av" style="background:#e67e22;">JR</div>Ramírez Torres Juan Pablo</div></td><td>23111460</td><td>Matemáticas 2B</td><td><strong style="color:var(--warning)">7.8</strong></td><td>3/6</td><td><span class="prog-pill pill-mid">Rezago leve</span></td><td><button class="btn-msg" onclick="nav('mensajes')"><i class="fas fa-envelope"></i> Mensaje</button></td></tr>
+            <tr><td><div class="at-name"><div class="at-av" style="background:#e74c3c;">CM</div>Mendoza López Carlos</div></td><td>23111471</td><td>Matemáticas 1A</td><td><strong style="color:var(--danger)">6.5</strong></td><td>1/6</td><td><span class="prog-pill pill-low">En riesgo</span></td><td><button class="btn-msg" onclick="nav('mensajes')"><i class="fas fa-envelope"></i> Mensaje</button></td></tr>
+            <tr><td><div class="at-name"><div class="at-av" style="background:#16a085;">LF</div>Flores Martínez Lucía</div></td><td>23111488</td><td>Geometría 1C</td><td><strong style="color:var(--success)">8.9</strong></td><td>5/6</td><td><span class="prog-pill pill-high">Al corriente</span></td><td><button class="btn-msg" onclick="nav('mensajes')"><i class="fas fa-envelope"></i> Mensaje</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── CALIFICACIONES ── -->
+    <div class="section" id="sec-calificaciones">
+      <div class="page-title"><i class="fas fa-star"></i> Calificaciones</div>
+      <div class="cal-toolbar">
+        <select class="cal-sel" onchange="showToast('Mostrando calificaciones del grupo seleccionado')">
+          <option>Matemáticas — Grupo 1A</option>
+          <option>Matemáticas — Grupo 2B</option>
+          <option>Álgebra — Grupo 3A</option>
+          <option>Geometría — Grupo 1C</option>
+        </select>
+        <select class="cal-sel">
+          <option>Todas las tareas</option>
+          <option>Ejercicios de Fracciones</option>
+          <option>Resumen de Lectura</option>
+          <option>Maqueta de la Célula</option>
+          <option>Línea del Tiempo</option>
+        </select>
+        <button class="btn-publish" style="padding:8px 16px;font-size:0.72rem;" onclick="showToast('📊 Exportando reporte de calificaciones...')"><i class="fas fa-download"></i> Exportar</button>
+      </div>
+      <div class="cal-table-wrap">
+        <table class="cal-table">
+          <thead><tr><th>Alumno</th><th>Tarea 1</th><th>Tarea 2</th><th>Tarea 3</th><th>Examen P1</th><th>Promedio</th><th>Guardar</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="at-name"><div class="at-av" style="background:#27ae60;width:28px;height:28px;font-size:0.65rem;">SX</div>Salma Ximena</div></td>
+              <td><input class="nota-input" value="10" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="9.5" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="9.0" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="9.5" type="number" min="0" max="10"></td>
+              <td><strong style="color:var(--success)">9.5</strong></td>
+              <td><button class="btn-guardar" onclick="showToast('✅ Calificación guardada — Salma Ximena')">Guardar</button></td>
+            </tr>
+            <tr>
+              <td><div class="at-name"><div class="at-av" style="background:#2a5298;width:28px;height:28px;font-size:0.65rem;">DJ</div>Dafne Jocelyn</div></td>
+              <td><input class="nota-input" value="9" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="9.5" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="8.5" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="9.0" type="number" min="0" max="10"></td>
+              <td><strong style="color:var(--success)">9.0</strong></td>
+              <td><button class="btn-guardar" onclick="showToast('✅ Calificación guardada — Dafne Jocelyn')">Guardar</button></td>
+            </tr>
+            <tr>
+              <td><div class="at-name"><div class="at-av" style="background:#e67e22;width:28px;height:28px;font-size:0.65rem;">JR</div>Juan Ramírez</div></td>
+              <td><input class="nota-input" value="7" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="8" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="7.5" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="8.5" type="number" min="0" max="10"></td>
+              <td><strong style="color:var(--warning)">7.8</strong></td>
+              <td><button class="btn-guardar" onclick="showToast('✅ Calificación guardada — Juan Ramírez')">Guardar</button></td>
+            </tr>
+            <tr>
+              <td><div class="at-name"><div class="at-av" style="background:#e74c3c;width:28px;height:28px;font-size:0.65rem;">CM</div>Carlos Mendoza</div></td>
+              <td><input class="nota-input" value="5" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="6" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="" placeholder="—" type="number" min="0" max="10"></td>
+              <td><input class="nota-input" value="7" type="number" min="0" max="10"></td>
+              <td><strong style="color:var(--danger)">6.0</strong></td>
+              <td><button class="btn-guardar" onclick="showToast('✅ Calificación guardada — Carlos Mendoza')">Guardar</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── REPORTES ── -->
+    <div class="section" id="sec-reportes">
+      <div class="page-title"><i class="fas fa-chart-bar"></i> Reportes Académicos</div>
+      <div class="reportes-grid">
+        <div class="reporte-card" onclick="showToast('📊 Generando reporte grupal...')">
+          <div class="rep-icon ri-blue"><i class="fas fa-chart-bar"></i></div>
+          <div class="rep-name">Reporte Grupal</div>
+          <div class="rep-desc">Desempeño completo de todos los alumnos del grupo.</div>
+          <button class="rep-btn"><i class="fas fa-download"></i> Descargar PDF</button>
+        </div>
+        <div class="reporte-card" onclick="showToast('📈 Generando reporte de promedios...')">
+          <div class="rep-icon ri-green"><i class="fas fa-chart-line"></i></div>
+          <div class="rep-name">Promedios por Tarea</div>
+          <div class="rep-desc">Comparativo de calificaciones tarea por tarea.</div>
+          <button class="rep-btn"><i class="fas fa-download"></i> Descargar PDF</button>
+        </div>
+        <div class="reporte-card" onclick="showToast('⚠️ Generando reporte de incumplimientos...')">
+          <div class="rep-icon ri-orange"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="rep-name">Alumnos en Riesgo</div>
+          <div class="rep-desc">Lista de alumnos con bajo rendimiento o sin entregas.</div>
+          <button class="rep-btn"><i class="fas fa-download"></i> Descargar PDF</button>
+        </div>
+        <div class="reporte-card" onclick="showToast('📋 Generando reporte individual...')">
+          <div class="rep-icon ri-purple"><i class="fas fa-user"></i></div>
+          <div class="rep-name">Reporte Individual</div>
+          <div class="rep-desc">Historial completo por alumno para enviar a tutores.</div>
+          <button class="rep-btn"><i class="fas fa-download"></i> Descargar PDF</button>
+        </div>
+      </div>
+
+      <!-- RESUMEN ESTADÍSTICO -->
+      <div class="card">
+        <div class="card-header"><span class="card-title"><i class="fas fa-chart-pie" style="color:var(--mid);margin-right:8px;"></i>Resumen del Grupo — Matemáticas 1A</span></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:4px;">
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:10px;"><div style="font-size:1.8rem;font-weight:700;color:var(--success);">9.2</div><div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Promedio grupal</div></div>
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:10px;"><div style="font-size:1.8rem;font-weight:700;color:var(--mid);">92%</div><div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Tasa de entrega</div></div>
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:10px;"><div style="font-size:1.8rem;font-weight:700;color:var(--danger);">2</div><div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Alumnos en riesgo</div></div>
+          <div style="text-align:center;padding:16px;background:var(--bg);border-radius:10px;"><div style="font-size:1.8rem;font-weight:700;color:var(--success);">23</div><div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Al corriente</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MENSAJES ── -->
+    <div class="section" id="sec-mensajes">
+      <div class="page-title"><i class="fas fa-envelope"></i> Mensajes</div>
+      <div class="mensajes-layout">
+        <div class="msg-list">
+          <div class="msg-list-header">Conversaciones</div>
+          <div class="msg-item active" onclick="openChat(this,'SX','Salma Ximena','Alumna · Matemáticas 1A','#27ae60')">
+            <div class="msg-av" style="background:#27ae60;">SX</div>
+            <div class="msg-inf"><div class="msg-name">Salma Ximena</div><div class="msg-prev">¡Sí profe, ya casi los termino!</div><div class="msg-time">10:30</div></div>
+            <div class="msg-unread"></div>
+          </div>
+          <div class="msg-item" onclick="openChat(this,'CM','Carlos Mendoza','Alumno · Matemáticas 1A','#e74c3c')">
+            <div class="msg-av" style="background:#e74c3c;">CM</div>
+            <div class="msg-inf"><div class="msg-name">Carlos Mendoza</div><div class="msg-prev">Profe, ¿puedo entregar tarde?</div><div class="msg-time">9:45</div></div>
+            <div class="msg-unread"></div>
+          </div>
+          <div class="msg-item" onclick="openChat(this,'DJ','Dafne Jocelyn','Alumna · Matemáticas 1A','#2a5298')">
+            <div class="msg-av" style="background:#2a5298;">DJ</div>
+            <div class="msg-inf"><div class="msg-name">Dafne Jocelyn</div><div class="msg-prev">Gracias por la retroalimentación</div><div class="msg-time">Ayer</div></div>
+          </div>
+          <div class="msg-item" onclick="openChat(this,'TU','Tutor / Padre','Tutor de Carlos Mendoza','#8e44ad')">
+            <div class="msg-av" style="background:#8e44ad;">TU</div>
+            <div class="msg-inf"><div class="msg-name">Tutor — Carlos M.</div><div class="msg-prev">¿Cómo va el rendimiento de Carlos?</div><div class="msg-time">Lun</div></div>
+          </div>
+        </div>
+        <div class="chat-area">
+          <div class="chat-hdr">
+            <div class="ch-av" id="ch-av" style="background:#27ae60;">SX</div>
+            <div><div class="ch-name" id="ch-name">Salma Ximena</div><div class="ch-role" id="ch-role">Alumna · Matemáticas 1A</div></div>
+          </div>
+          <div class="chat-msgs" id="chat-msgs">
+            <div><div class="bubble recv">¡Hola profe! Tengo una duda sobre los ejercicios de fracciones.</div><div class="b-time">10:25</div></div>
+            <div><div class="bubble sent">Hola Salma, dime ¿cuál es tu duda?</div><div class="b-time right">10:27</div></div>
+            <div><div class="bubble recv">¡Sí profe, ya casi los termino!</div><div class="b-time">10:30</div></div>
+          </div>
+          <div class="chat-inp-area">
+            <input class="chat-inp" id="chat-inp" type="text" placeholder="Escribe un mensaje...">
+            <button class="chat-send" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NOTIFICACIONES ── -->
+    <div class="section" id="sec-notificaciones">
+      <div class="page-title"><i class="fas fa-bell"></i> Notificaciones</div>
+      <div id="nf-list">
+        <div class="nf-item unread" onclick="markRead(this)"><div class="nf-icon ni-r"><i class="fas fa-exclamation-triangle"></i></div><div class="nf-body"><div class="nf-title">Incumplimiento: Carlos Mendoza</div><div class="nf-desc">El alumno Carlos Mendoza no entregó los Ejercicios de Fracciones. Vencimiento: hoy. Se recomienda contactar al tutor.</div><div class="nf-time">Hace 30 min</div></div></div>
+        <div class="nf-item unread" onclick="markRead(this)"><div class="nf-icon ni-g"><i class="fas fa-inbox"></i></div><div class="nf-body"><div class="nf-title">18 nuevas entregas — Maqueta de la Célula</div><div class="nf-desc">18 alumnos del grupo Ciencias han subido su evidencia. Puedes calificarlas desde la sección Gestión de Tareas.</div><div class="nf-time">Hace 1 hora</div></div></div>
+        <div class="nf-item unread" onclick="markRead(this)"><div class="nf-icon ni-b"><i class="fas fa-envelope"></i></div><div class="nf-body"><div class="nf-title">Mensaje nuevo de Salma Ximena</div><div class="nf-desc">La alumna te envió un mensaje sobre los ejercicios de fracciones.</div><div class="nf-time">Hace 2 horas</div></div></div>
+        <div class="nf-item unread" onclick="markRead(this)"><div class="nf-icon ni-o"><i class="fas fa-chart-bar"></i></div><div class="nf-body"><div class="nf-title">Reporte grupal disponible</div><div class="nf-desc">El reporte de desempeño del Grupo 1A del mes de marzo ya está generado. Puedes descargarlo desde la sección Reportes.</div><div class="nf-time">Hace 3 horas</div></div></div>
+        <div class="nf-item" onclick="markRead(this)"><div class="nf-icon ni-p"><i class="fas fa-calendar"></i></div><div class="nf-body"><div class="nf-title">Junta académica — Viernes 10 de Abril</div><div class="nf-desc">Reunión de docentes a las 3:00 PM en sala de juntas. Tema: revisión de criterios de evaluación parcial.</div><div class="nf-time">Ayer</div></div></div>
+      </div>
+    </div>
+
+    <!-- ── PERFIL ── -->
+    <div class="section" id="sec-perfil">
+      <div class="page-title"><i class="fas fa-user"></i> Mi Perfil</div>
+      <div class="perfil-card">
+        <div class="p-av-big">LG</div>
+        <div class="p-name">García Hernández Luis Alberto</div>
+        <div class="p-role">Docente activo · Área de Matemáticas</div>
+        <div class="p-row"><i class="fas fa-school"></i><span>Instituto Tecnológico de Ciudad Juárez</span></div>
+        <div class="p-row"><i class="fas fa-chalkboard-teacher"></i><span>Departamento de Ciencias Básicas</span></div>
+        <div class="p-row"><i class="fas fa-calendar"></i><span>Ciclo 2025–2026</span></div>
+        <div class="p-row"><i class="fas fa-envelope"></i><span>l.garcia@itcj.edu.mx</span></div>
+        <div class="p-row"><i class="fas fa-book-open"></i>Cursos activos<span>4</span></div>
+        <div class="p-row"><i class="fas fa-users"></i>Total de alumnos<span>102</span></div>
+        <div class="p-row"><i class="fas fa-tasks"></i>Tareas publicadas<span>8</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL CALIFICAR -->
+<div class="modal-overlay" id="modal-cal" onclick="closeMC(event)">
+  <div class="modal">
+    <h3>Calificar tarea</h3>
+    <p id="mc-name">Revisando entregas</p>
+    <div style="background:var(--bg);border-radius:10px;padding:16px;margin-bottom:4px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e0e8f0;">
+        <span style="font-size:0.78rem;font-weight:600;">Salma Ximena</span>
+        <div style="display:flex;align-items:center;gap:8px;"><input class="nota-input" value="9.5" type="number" min="0" max="10"><input style="flex:1;border:1px solid #dde3f0;border-radius:6px;padding:4px 8px;font-size:0.72rem;font-family:'Montserrat',sans-serif;outline:none;width:120px;" placeholder="Retroalimentación..."></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e0e8f0;">
+        <span style="font-size:0.78rem;font-weight:600;">Dafne Jocelyn</span>
+        <div style="display:flex;align-items:center;gap:8px;"><input class="nota-input" value="9.0" type="number" min="0" max="10"><input style="flex:1;border:1px solid #dde3f0;border-radius:6px;padding:4px 8px;font-size:0.72rem;font-family:'Montserrat',sans-serif;outline:none;width:120px;" placeholder="Retroalimentación..."></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;">
+        <span style="font-size:0.78rem;font-weight:600;">Gabriel Miguel</span>
+        <div style="display:flex;align-items:center;gap:8px;"><input class="nota-input" value="9.2" type="number" min="0" max="10"><input style="flex:1;border:1px solid #dde3f0;border-radius:6px;padding:4px 8px;font-size:0.72rem;font-family:'Montserrat',sans-serif;outline:none;width:120px;" placeholder="Retroalimentación..."></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="document.getElementById('modal-cal').classList.remove('open')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarCals()"><i class="fas fa-save"></i> Guardar calificaciones</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// NAVEGACIÓN
+const tbTitles = {
+  inicio:['¡Buenos días, Prof. García! 👋','Panel docente · Instituto Tecnológico de Ciudad Juárez'],
+  cursos:['Mis Cursos','Gestiona tus grupos del ciclo actual.'],
+  tareas:['Gestión de Tareas','Crea, publica y califica actividades.'],
+  alumnos:['Lista de Alumnos','Consulta y monitorea el desempeño del grupo.'],
+  calificaciones:['Calificaciones','Registra y edita notas por alumno.'],
+  reportes:['Reportes Académicos','Genera y descarga reportes de rendimiento.'],
+  mensajes:['Mensajes','Comunícate con alumnos y tutores.'],
+  notificaciones:['Notificaciones','Alertas y avisos del sistema.'],
+  perfil:['Mi Perfil','Información de tu cuenta docente.']
+};
+
+function nav(s) {
+  document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+  document.getElementById('sec-' + s).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const t = document.querySelector('[data-s="' + s + '"]');
+  if(t) t.classList.add('active');
+  if(tbTitles[s]) {
+    document.getElementById('tb-title').textContent = tbTitles[s][0];
+    document.getElementById('tb-sub').textContent = tbTitles[s][1];
+  }
+  document.getElementById('dd').classList.remove('open');
+}
+
+// DROPDOWN NOTIFS
+function toggleDD() { document.getElementById('dd').classList.toggle('open'); }
+document.addEventListener('click', e => { if(!e.target.closest('.tb-right')) document.getElementById('dd').classList.remove('open'); });
+
+function markAll() {
+  document.getElementById('badge-top').style.display = 'none';
+  document.getElementById('nb').style.display = 'none';
+  document.querySelectorAll('.nf-item').forEach(x => x.classList.remove('unread'));
+  document.getElementById('dd').classList.remove('open');
+  showToast('✓ Todas las notificaciones leídas');
+}
+
+function markRead(el) {
+  el.classList.remove('unread');
+  const u = document.querySelectorAll('.nf-item.unread').length;
+  const b = document.getElementById('badge-top');
+  const nb = document.getElementById('nb');
+  if(u===0){b.style.display='none';nb.style.display='none';}
+  else{b.textContent=u;nb.textContent=u;}
+}
+
+// PUBLICAR TAREA
+function publicarTarea() {
+  const titulo = document.getElementById('f-titulo').value.trim();
+  const curso = document.getElementById('f-curso').value;
+  const fecha = document.getElementById('f-fecha').value;
+  const desc = document.getElementById('f-desc').value.trim();
+  if(!titulo || !curso || !fecha || !desc) { showToast('⚠️ Completa todos los campos obligatorios'); return; }
+  const list = document.getElementById('tareas-pub');
+  const html = `<div class="tpub-item"><div class="tpub-icon tm-mat"><i class="fas fa-file-alt"></i></div><div class="tpub-info"><div class="tpub-name">${titulo}</div><div class="tpub-sub">${curso} · Vence: ${fecha}</div></div><div class="tpub-prog"><div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:0%"></div></div><div><div class="prog-num">0/25</div><div class="prog-label">entregas</div></div></div><div class="tpub-actions"><button class="btn-sm btn-sm-blue" onclick="openCalModal('${titulo}')"><i class="fas fa-star"></i> Calificar</button><button class="btn-sm btn-sm-red" onclick="this.closest('.tpub-item').remove();showToast('🗑️ Tarea eliminada')"><i class="fas fa-trash"></i></button></div></div>`;
+  list.insertAdjacentHTML('afterbegin', html);
+  document.getElementById('f-titulo').value = '';
+  document.getElementById('f-curso').value = '';
+  document.getElementById('f-fecha').value = '';
+  document.getElementById('f-desc').value = '';
+  showToast('✅ Tarea "' + titulo + '" publicada exitosamente');
+}
+
+// MODAL CALIFICAR
+function openCalModal(nombre) {
+  document.getElementById('mc-name').textContent = 'Tarea: ' + nombre;
+  document.getElementById('modal-cal').classList.add('open');
+}
+function closeMC(e) { if(e.target===document.getElementById('modal-cal')) document.getElementById('modal-cal').classList.remove('open'); }
+function guardarCals() {
+  document.getElementById('modal-cal').classList.remove('open');
+  showToast('✅ Calificaciones guardadas y notificadas a los alumnos');
+}
+
+// FILTRAR ALUMNOS
+function filtrarAlumnos() {
+  const q = document.getElementById('search-alumno').value.toLowerCase();
+  document.querySelectorAll('#tbody-alumnos tr').forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// CHAT
+const chatData = {
+  SX:[{t:'recv',m:'¡Hola profe! Tengo una duda sobre los ejercicios de fracciones.',h:'10:25'},{t:'sent',m:'Hola Salma, dime ¿cuál es tu duda?',h:'10:27'},{t:'recv',m:'¡Sí profe, ya casi los termino!',h:'10:30'}],
+  CM:[{t:'recv',m:'Profe, ¿puedo entregar la tarea tarde? Tuve problemas.',h:'9:40'},{t:'sent',m:'Carlos, puedes entregarla mañana pero con descuento. Habla con tus papás.',h:'9:45'},{t:'recv',m:'Gracias profe, lo digo en casa.',h:'9:50'}],
+  DJ:[{t:'recv',m:'Profe, recibí la retroalimentación. ¡Muchas gracias!',h:'Ayer'},{t:'sent',m:'De nada Dafne, sigue así de bien 👍',h:'Ayer'}],
+  TU:[{t:'recv',m:'Buenas tardes profe García, soy el papá de Carlos. ¿Cómo va su rendimiento?',h:'Lun'},{t:'sent',m:'Buenas tardes. Carlos ha tenido dificultades con las entregas. Le recomiendo apoyo en casa.',h:'Lun'},{t:'recv',m:'Entendido, lo atenderemos. Gracias.',h:'Lun'}]
+};
+
+function openChat(el, initials, name, role, color) {
+  document.querySelectorAll('.msg-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  const dot = el.querySelector('.msg-unread');
+  if(dot) dot.remove();
+  document.getElementById('ch-av').textContent = initials;
+  document.getElementById('ch-av').style.background = color;
+  document.getElementById('ch-name').textContent = name;
+  document.getElementById('ch-role').textContent = role;
+  const msgs = document.getElementById('chat-msgs');
+  msgs.innerHTML = '';
+  (chatData[initials]||[]).forEach(m => {
+    const w = document.createElement('div');
+    const b = document.createElement('div');
+    b.className = 'bubble ' + m.t; b.textContent = m.m;
+    const t = document.createElement('div');
+    t.className = 'b-time' + (m.t==='sent'?' right':''); t.textContent = m.h;
+    w.appendChild(b); w.appendChild(t); msgs.appendChild(w);
+  });
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendMsg() {
+  const input = document.getElementById('chat-inp');
+  const text = input.value.trim();
+  if(!text) return;
+  const msgs = document.getElementById('chat-msgs');
+  const w = document.createElement('div');
+  const b = document.createElement('div');
+  b.className = 'bubble sent'; b.textContent = text;
+  const t = document.createElement('div');
+  t.className = 'b-time right'; t.textContent = 'Ahora';
+  w.appendChild(b); w.appendChild(t); msgs.appendChild(w);
+  msgs.scrollTop = msgs.scrollHeight;
+  input.value = '';
+  setTimeout(() => {
+    const w2 = document.createElement('div');
+    const b2 = document.createElement('div');
+    b2.className = 'bubble recv'; b2.textContent = 'Gracias por el mensaje, profe. Le respondo pronto.';
+    const t2 = document.createElement('div');
+    t2.className = 'b-time'; t2.textContent = 'Ahora';
+    w2.appendChild(b2); w2.appendChild(t2); msgs.appendChild(w2);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1200);
+}
+
+document.getElementById('chat-inp').addEventListener('keydown', e => { if(e.key==='Enter') sendMsg(); });
+
+// TOAST
+let tt;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeachTec - Dashboard del Tutor</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --bg-color: #f4f7f6;
+            --danger-color: #e74c3c; /* Alerta crítica: Incumplimiento */
+            --warning-color: #f1c40f; /* Alerta media: Pendiente hoy */
+            --success-color: #2ecc71; /* Alerta baja: Entregado */
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 { color: var(--primary-color); }
+
+        /* Sección de Alertas Diferenciadas */
+        .alerts-section {
+            margin-bottom: 30px;
+        }
+
+        .alert-card {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 6px solid;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-high {
+            background-color: #fadbd8;
+            border-left-color: var(--danger-color);
+            color: #78281f;
+        }
+
+        .alert-medium {
+            background-color: #fcf3cf;
+            border-left-color: var(--warning-color);
+            color: #7d6608;
+        }
+
+        .alert-low {
+            background-color: #d4efdf;
+            border-left-color: var(--success-color);
+            color: #186a3b;
+        }
+
+        /* Tabla de Progreso Académico */
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stats-table th, .stats-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .stats-table th { background-color: #eee; }
+
+        .btn-contact {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo"><strong>TeachTec</strong> | Panel del Tutor</div>
+    <nav>Bienvenido, Padre de Familia</nav>
+</header>
+
+<div class="container">
+    <h1>Dashboard de Supervisión Académica</h1>
+    
+    <div class="alerts-section">
+        <h3>Alertas de Rendimiento</h3>
+        
+        <div class="alert-card alert-high">
+            <span><strong>CRÍTICO:</strong> Tarea de Matemáticas no entregada (Fecha límite vencida).</span>
+            <button class="btn-contact">Contactar Docente</button>
+        </div>
+
+        <div class="alert-card alert-medium">
+            <span><strong>ADVERTENCIA:</strong> Proyecto de Ciencias vence hoy a las 23:59.</span>
+        </div>
+
+        <div class="alert-card alert-low">
+            <span><strong>NOTIFICACIÓN:</strong> Nueva calificación registrada en Historia (9.5).</span>
+        </div>
+    </div>
+
+    <div class="progress-section">
+        <h3>Progreso Actual del Alumno</h3>
+        <table class="stats-table">
+            <thead>
+                <tr>
+                    <th>Materia</th>
+                    <th>Tareas Pendientes</th>
+                    <th>Calificación Promedio</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Matemáticas II</td>
+                    <td>1</td>
+                    <td>8.2</td>
+                    <td>En riesgo</td>
+                </tr>
+                <tr>
+                    <td>Ciencias Naturales</td>
+                    <td>1</td>
+                    <td>9.0</td>
+                    <td>Al día</td>
+                </tr>
+                <tr>
+                    <td>Lengua Española</td>
+                    <td>0</td>
+                    <td>9.8</td>
+                    <td>Excelente</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
